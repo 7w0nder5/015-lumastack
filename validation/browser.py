@@ -132,6 +132,9 @@ def exercise(page):
     for key, value in [('startNm',1064),('stopNm',1064),('points',1)]:
         fill(key, value)
     click('setSweep')
+    select('trace', 'resolution')
+    ready('bandNotice')
+    assert node('spectrumCsv').is_disabled()
     select('trace', 'phase')
     for pol in ['s', 'p']:
         select('phasePol', pol)
@@ -177,6 +180,46 @@ def exercise(page):
         select('fieldMode', mode)
     assert len(download('depthCsv')) == 23*161
     capture('field')
+    pick('cavity')
+    ready('bandpass')
+    assert node('jump2').is_disabled() and '无明显起伏' in node('jump2').inner_text()
+    assert '96.699%' in node('readings').inner_text() and '83.951%' in node('readings').inner_text()
+    capture('bandpass')
+    observed = download('spectrumCsv')
+    assert len(observed) == 641 and sum(r['readT'] != '' for r in observed) == 573
+    assert observed[0]['readR'] == '' and observed[-1]['readA'] == ''
+    assert observed[320]['shape'] == 'gaussian' and observed[320]['fwhmNm'] == '5'
+    assert abs(float(observed[320]['readT']) - .839506725) < 1e-8
+    fill('markerNm', 1470)
+    node('markerNm').press('Tab')
+    assert '—' in node('readings').inner_text()
+    click('jump1')
+    assert node('markerNm').input_value() == '1550'
+    for invalid in ['', .5, 200]:
+        fill('bandWidth',invalid)
+        ready('bandNotice')
+        assert node('spectrumCsv').is_disabled()
+        assert '83.951%' not in node('readings').inner_text()
+    fill('bandWidth',2)
+    assert '93.936%' in node('readings').inner_text() and not node('bandNotice').is_visible()
+    select('lineShape','triangle')
+    assert '94.131%' in node('readings').inner_text()
+    select('readPower','A')
+    assert '0.000%' in node('readings').inner_text() and 'e-' not in node('readings').inner_text()
+    select('readPower','R')
+    assert '5.869%' in node('readings').inner_text()
+    click('language')
+    assert node('lineShape').input_value() == 'triangle' and node('bandWidth').input_value() == '2'
+    assert 'Reading R' in node('readings').inner_text()
+    assert download('spectrumCsv')[320]['shape'] == 'triangle'
+    click('language')
+    fill('points',1281)
+    click('setSweep')
+    assert node('bandWidth').input_value() == '2' and node('readPower').input_value() == 'R'
+    click('undo')
+    assert '5.869%' in node('readings').inner_text()
+    select('trace','power')
+    assert 'readT' not in download('spectrumCsv')[0]
     pick('mirror')
     tab('angular')
     ready('mapped')
@@ -404,6 +447,11 @@ def exercise(page):
             for preset in ['arc','mirror','cavity','oxide','detector','sensor','window','splitter','gaas','edge']:
                 pick(preset)
                 check(page)
+                if preset == 'cavity':
+                    ready('bandpass')
+                    assert '83.951%' in node('readings').inner_text()
+                    if width == 390 and lang == 'zh-CN':
+                        capture('bandpass-mobile')
                 if width <= 390 and preset in ['oxide','sensor','detector']:
                     ready({'oxide':'fitResult','sensor':'senseResults','detector':'photoResults'}[preset])
             pick('mirror')

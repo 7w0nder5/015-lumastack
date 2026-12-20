@@ -25,6 +25,10 @@ Offsets span −1% to +1%. The random draws use 0.4% shared and 1.2% independent
 
 [![Dielectric mirror and spectral readout](docs/mirror.png)](https://7w0nder5.github.io/015-lumastack/?lang=en#mirror)
 
+## Why a peak can look too low
+
+In the [telecom filter](https://7w0nder5.github.io/015-lumastack/?lang=en#cavity), change the Gaussian FWHM from 5 nm to 2 nm. At 1550 nm the simulated reading rises from **83.951%** to **93.936%** while the ideal transmission remains **96.699%**. Both scans use the same 0.25 nm sampling interval. The [independent calculation](validation/instrument.json) compares discrete convolution with continuous integration.
+
 ## Run locally
 
 Extract the [offline archive](https://github.com/7w0nder5/015-lumastack/releases/latest) and open `LumaStack.html`, or open `docs/index.html` in a checkout. The standalone app includes the material data, ten basic designs, two worked cases and local calculation workers. It needs no server. Source links open external sites. The public instrument file is downloaded separately.
@@ -34,6 +38,7 @@ The CLI needs Node.js 22 or newer. No runtime packages are required.
 ```sh
 node cli.mjs examples
 node cli.mjs point examples/mirror.json 1064
+node cli.mjs instrument-csv examples/cavity.json 5 gaussian > readings.csv
 node cli.mjs optimized examples/edge.json examples/drift.json > optimized.json
 node cli.mjs check optimized.json 32
 node cli.mjs calibrated examples/counts.csv > corrected.csv
@@ -48,7 +53,7 @@ Lengths are in vacuum nm and angles in degrees from the normal. Power fractions 
 
 On the [public FAIRmat instrument file](https://github.com/FAIRmat-NFDI/pynxtools-ellips/blob/96a451665f9415317a69d3028ff15e4f47dce4e7/examples/test-data.dat), fitting the 50° and 60° scans gives 2.11158 nm for a particular SiO₂ / Si model over 400–900 nm. Held-out 70° RMS errors are 0.03424° for Ψ and 0.15877° for Δ. File error columns set relative weights. The nominal label is insufficient to establish traceable accuracy. [Six model and holdout comparisons](validation/public.json)
 
-The solver assumes coherent plane waves, isotropic uniform films and a semi-infinite substrate, except for the explicit incoherent plate calculation. Scattering, roughness, gain, carrier transport and instrument bandwidth are outside the model. Check optical constants, geometry, sampling and calibration for each physical sample.
+The solver assumes coherent plane waves, isotropic uniform films and a semi-infinite substrate, except for the explicit incoherent plate calculation. The bandwidth view convolves power with a Gaussian or triangular line shape under flat illumination and detector response. It leaves the optimizer and inverse solver unchanged. Scattering, roughness, gain and carrier transport are outside the model. Check optical constants, geometry, sampling and calibration for each physical sample.
 
 ```sh
 node tools/build.mjs

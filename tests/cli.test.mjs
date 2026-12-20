@@ -66,6 +66,17 @@ test('inspect, map, spectrum, phase and window return countable, aligned samples
   assert.ok(csv(['phase',p,'p','t'],489).includes('gddFs2'))
   assert.ok(csv(['window',ex('window'),'1','.98'],401).includes('plateA'))
 })
+test('instrument reports include the line shape, raw spectrum and full-kernel readings',()=>{
+  const args=[ex('cavity'),'5','gaussian']
+  const data=json('instrument',...args)
+  assert.equal(data.validCount,573)
+  assert.equal(data.rows[0].readT,null)
+  assert.ok(data.rows[320].readT<.88)
+  assert.deepEqual(csv(['instrument-csv',...args],641),
+    ['shape','wavelengthNm','fwhmNm','R','T','A','readR','readT','readA'])
+  run(['instrument',ex('cavity'),'.5','triangle'],2)
+  run(['instrument',ex('cavity'),'5','invalid'],2)
+})
 test('the CLI distinguishes coarse success, dense failure and invalid input',()=>{
   const p=ex('edge-search')
   assert.equal(json('targets',p).pass,true)

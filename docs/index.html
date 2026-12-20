@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-0Q5UjTFoRL8yPFS2bnW4yzEaCj2ZtERnG36bRmvAfgA='; worker-src blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-0//zn22sO34hrxj8tBpEp77O1ICApDZY6xnHXyS+FK8='; worker-src blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>LumaStack · 015</title>
 <style>:root{font-family:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;color:#18343a;background:#f2f5f4;font-size:14px;--teal:#057c73;--deep:#0b363e;--muted:#587076;--edge:#dce5e2;--coral:#bb4c28;--paper:#fff;--soft:#ecf6f2}
 *{box-sizing:border-box}
@@ -136,6 +136,8 @@ canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
 .summaries span,.summaries small{font-size:12px;color:var(--muted);font-weight:500}
 .summaries strong{font-size:16px}
 .summaries small{flex-basis:100%;color:var(--teal)}
+.summaries button:disabled{opacity:1;background:#f6f9f8}
+.summaries button:disabled small{color:var(--muted)}
 .note,details,code,.material-info{font-size:12.5px;line-height:1.75;color:var(--muted);overflow-wrap:anywhere;margin-top:13px}
 .note+.row{margin-top:14px}
 details{padding:12px 15px;background:#f5f8f7;border-radius:10px}
@@ -2346,6 +2348,72 @@ return {parseSource,illuminate,detectorSteps,detector,sensorSteps,sensor,phaseTr
 })()
 
 const module14=(()=>{
+const { between,guard,integer }=module0
+const { choice }=module4
+const { csvRows }=module5
+
+// A fixed-width spectral line shape, expressed in vacuum wavelength.
+// Equal incident power per nm and flat detector responsivity. No edge padding.
+function instrument(rows,fwhmNm,shape) {
+  choice(shape,['gaussian','triangle'],'Line shape')
+  guard(Array.isArray(rows),'Expected a sampled power spectrum')
+  const count=integer(rows.length,2,10001,'Wavelength samples')
+  const start=rows[0].wavelengthNm,stop=rows.at(-1).wavelengthNm
+  const stepNm=(stop-start)/(count-1)
+  guard(Number.isFinite(stepNm) && stepNm>0,'Expected increasing wavelengths')
+  const tolerance=32*Number.EPSILON*stop
+  guard(stepNm>tolerance,'Wavelength differences too small to resolve')
+  for (let i=0;i<count;i++) {
+    const {wavelengthNm,R,T,A}=rows[i]
+    between(wavelengthNm,10,1e6,'Wavelength (nm)')
+    guard((!i || wavelengthNm>rows[i-1].wavelengthNm) &&
+      Math.abs(wavelengthNm-(start+i*stepNm))<=tolerance,'Expected a uniform wavelength grid')
+    between(R,0,1,'R')
+    between(T,0,1,'T')
+    between(A,0,1,'A')
+    guard(Math.abs(R+T+A-1)<=1e-7,'Expected balanced R, T and A')
+  }
+  const width=fwhmNm/stepNm
+  guard(Number.isFinite(fwhmNm) && width>=3-1e-12,'FWHM ≥ 3 × Δλ · '+(3*stepNm)+' nm')
+  const support=shape==='gaussian'?4*width/Math.sqrt(8*Math.LN2):width
+  // Round support outwards, without adding a sample for round-off at an integer.
+  const radius=Math.ceil(support-1e-10)
+  guard(2*radius<count,'Insufficient wavelength span for this FWHM')
+  const weights=new Float64Array(radius+1)
+  let total=1
+  for (let j=1;j<=radius;j++) {
+    const u=j/width
+    weights[j]=shape==='gaussian'?Math.exp(-4*Math.LN2*u*u):Math.max(0,1-u)
+    total+=2*weights[j]
+  }
+  const result=rows.map(({wavelengthNm,R,T,A},i)=>{
+    const out={wavelengthNm,fwhmNm,R,T,A,readR:null,readT:null,readA:null}
+    if (i<radius || i>=count-radius) return out
+    let r=R,t=T,a=A
+    for (let j=1;j<=radius;j++) {
+      const left=rows[i-j],right=rows[i+j],w=weights[j]
+      r+=w*(left.R+right.R)
+      t+=w*(left.T+right.T)
+      a+=w*(left.A+right.A)
+    }
+    out.readR=r/total
+    out.readT=t/total
+    out.readA=a/total
+    return out
+  })
+  return {shape,fwhmNm,stepNm,radius,validCount:count-2*radius,
+    fromNm:rows[radius].wavelengthNm,toNm:rows[count-1-radius].wavelengthNm,rows:result}
+}
+
+function instrumentCsv({shape,rows}) {
+  const keys=['wavelengthNm','fwhmNm','R','T','A','readR','readT','readA']
+  return csvRows([['shape',...keys],...rows.map(row=>[shape,...keys.map(key=>row[key])])])
+}
+
+return {instrument,instrumentCsv}
+})()
+
+const module15=(()=>{
 const { el,fmt,tr,esc }=module11
 const { nearest }=module5
 
@@ -2575,12 +2643,13 @@ function histogram(id,samples) {
 return {ink,canvas,swatches,series,lines,ramp,heat,histogram}
 })()
 
-const module15=(()=>{
+const module16=(()=>{
 const { selected }=module4
 const { spectrumCsv,feature,nearest,profile,profileCsv,mapCsv,numericCsv }=module5
 const { phaseTrace }=module13
+const { instrument,instrumentCsv }=module14
 const { tr,el,html,text,fmt,pct,field,button,select,click,change,num,str,table,panel,row,metrics,chip,note,download,progress,jobRunner }=module11
-const { canvas,lines,series,swatches,heat,ramp }=module14
+const { canvas,lines,series,swatches,heat,ramp }=module15
 
 function feedback(state) {
   const {model}=state
@@ -2613,26 +2682,41 @@ const primary=(body)=>'<section class="panel card">'+body+'</section>'
 
 function spectralLab(state) {
   const {model,rows,previous}=state,grid=model.grid
+  const step=grid.length>1?(grid.at(-1)-grid[0])/(grid.length-1):null
+  const settings=state.resolution??{channel:'T',width:5,shape:'gaussian'}
   const views=[['power',tr('能量分配','Power balance')],['compare',tr('反射与裸基底','Bare substrate')],
+    ['resolution',tr('仪器带宽','Instrument bandwidth')],
     ['polar',tr('偏振分离','Polarization')],['angles',tr('椭偏 Ψ / Δ','Ellipsometry')],
     ['phase',tr('相位','Phase')],['delay',tr('群延迟','Group delay')],['gdd',tr('群延迟色散','Group delay dispersion')]]
   html('surface',primary('<div class="heading"><h2>'+tr('光谱响应','Spectral response')+'</h2>'+
     '<div class="row controls">'+select('trace','',views,state.trace)+
     '<div id="complexOptions" class="row">'+select('phasePol','',['s','p'],state.phasePol)+
     select('phasePort','',[['r',tr('反射','Reflection')],['t',tr('透射','Transmission')]],state.phasePort)+'</div>'+
-    button('spectrumCsv','↓ CSV','quiet')+'</div></div><div id="readings"></div><div id="responseLegend"></div>'+
+    button('spectrumCsv','↓ CSV','quiet')+'</div></div>'+
+    '<div id="bandpass" class="row" hidden>'+selectPower('readPower',settings.channel)+
+    select('lineShape',tr('仪器线形','Line shape'),[['gaussian',tr('高斯','Gaussian')],['triangle',tr('三角','Triangular')]],settings.shape)+
+    field('bandWidth',tr('半高全宽 · nm','FWHM · nm'),settings.width)+
+    '<span class="note">Δλ = '+fmt(step,7)+' nm</span></div>'+
+    '<div id="bandNotice" class="warning" role="status" hidden></div>'+
+    '<div id="readings"></div><div id="responseLegend"></div>'+
     canvas('response',tr('波长光谱','Wavelength spectrum'),'response')+feedback(state)+
     '<div id="traceDetail"></div>')+
-    panel(tr('扫描摘要','Sweep summary'),'<div id="summary"></div>'))
+    panel(tr('理想光谱摘要','Ideal spectrum summary'),'<div id="summary"></div>'))
   markerControls(state)
-  let curves,unit,minimum,maximum,phaseData
+  let curves,unit,minimum,maximum,phaseData,reading,regions
   function plot() {
-    lines('response',grid,curves,{onPick:state.mark,index:state.index,yUnit:unit,min:minimum,max:maximum})
+    lines('response',grid,curves,{onPick:state.mark,index:state.index,yUnit:unit,min:minimum,max:maximum,regions})
   }
   function marker() {
     const r=rows[state.index]
     const v=state.trace
-    if (['phase','delay','gdd'].includes(v)) {
+    if (v==='resolution') {
+      const key=state.resolution.channel,value=reading?.rows[state.index]['read'+key]
+      const changePp=value==null?null:100*(value-r[key])
+      html('readings',metrics(chip(tr('理想 ','Ideal ')+key,pct(r[key],3),'','color0')+
+        chip(tr('模拟读数 ','Reading ')+key,pct(value,3),'','color1')+
+        chip(tr('读数 − 理想','Reading − ideal'),changePp===null?'—':Math.abs(changePp)<1e-10?'0':fmt(changePp,5),tr('百分点','pp'))))
+    } else if (['phase','delay','gdd'].includes(v)) {
       const p=phaseData[state.index]
       html('readings',metrics(chip(tr('相位','Phase'),fmt(p.phaseDeg),'°')+chip(tr('群延迟','Delay'),fmt(p.delayFs),'fs')+
         chip(tr('群延迟色散','GDD'),fmt(p.gddFs2),'fs²')))
@@ -2652,6 +2736,11 @@ function spectralLab(state) {
     state.phasePort=str('phasePort')
     const phaseMode=['phase','delay','gdd'].includes(view)
     el('complexOptions').hidden=!phaseMode
+    el('bandpass').hidden=view!=='resolution'
+    el('bandNotice').hidden=true
+    el('spectrumCsv').disabled=false
+    regions=[]
+    reading=null
     const data=fn=>rows.map(r=>fn(r)*100)
     unit='%'
     minimum=0
@@ -2663,6 +2752,31 @@ function spectralLab(state) {
       if (previous) {
         curves.push(series(tr('修改前 R','Previous R'),previous.map(x=>x.R*100),3,{dash:true}))
         tip+=tr(' 虚线为同网格上一次的 R。',' Dashed line shows the previous R on this grid.')
+      }
+    } else if (view==='resolution') {
+      const channel=str('readPower'),shape=str('lineShape'),width=str('bandWidth')
+      state.resolution={channel,shape,width}
+      curves=[series(tr('理想 ','Ideal ')+channel,data(r=>r[channel]),0)]
+      tip=tr('假定入射光谱和探测器响应平坦。带宽只影响此处的功率读数。','Flat illumination and detector response. Bandwidth affects only the power readout in this view.')
+      try {
+        reading=instrument(rows,num('bandWidth'),shape)
+      } catch (error) {
+        el('spectrumCsv').disabled=true
+        el('bandNotice').hidden=false
+        const message=!step?tr('请设置有宽度的扫描波段。','Set a nonzero scan interval.'):
+          !width || Number(width)/step<3-1e-12?tr('请加密采样或增大半高全宽，至少需要 3 个采样间隔。','Refine the grid or increase the FWHM to cover at least three sample intervals.'):
+          tr('请扩大扫描范围或减小半高全宽。','Widen the scan or reduce the FWHM.')
+        text('bandNotice',message+' '+error.message)
+      }
+      if (reading) {
+        const {fromNm,toNm,validCount}=reading
+        curves.push(series(tr('模拟读数 ','Reading ')+channel,reading.rows.map(r=>{
+          const y=r['read'+channel]
+          return y===null?null:y*100
+        }),1,{dash:true,dots:validCount===1}))
+        regions=[{from:grid[0],to:fromNm},{from:toNm,to:grid.at(-1)}].map(r=>({...r,color:'#84989d22'}))
+        tip+=tr(' 灰区缺少完整带宽，读数留空。有效范围 ',' Shaded edges lack full coverage. Valid range ')+
+          fmt(fromNm,8)+'–'+fmt(toNm,8)+' nm.'
       }
     } else if (view==='compare') {
       const {angleDeg,polarization}=model.project.sweep
@@ -2690,15 +2804,18 @@ function spectralLab(state) {
     html('responseLegend',swatches(curves))
     marker()
   }
-  for (const id of ['trace','phasePol','phasePort']) change(id,prepare)
+  for (const id of ['trace','phasePol','phasePort','readPower','lineShape']) change(id,prepare)
+  el('bandWidth').oninput=prepare
   click('spectrumCsv',()=>{
-    if (['phase','delay','gdd'].includes(state.trace)) download('lumastack-phase.csv',numericCsv(phaseData))
+    if (state.trace==='resolution') download('lumastack-instrument.csv',instrumentCsv(reading))
+    else if (['phase','delay','gdd'].includes(state.trace)) download('lumastack-phase.csv',numericCsv(phaseData))
     else download('lumastack-spectrum.csv',spectrumCsv(rows))
   })
   const results=powers.map(key=>feature(grid,rows.map(r=>r[key]),key==='R'?'min':'max'))
-  html('summary','<div class="summaries">'+results.map((r,i)=>'<button id="jump'+i+'"><span>'+
+  const flat=r=>grid.length>1 && r.max-r.min<1e-12
+  html('summary','<div class="summaries">'+results.map((r,i)=>'<button id="jump'+i+'"'+(flat(r)?' disabled':'')+'><span>'+
     (i===0?tr('最低 R','Min R'):tr('最高 ','Max ')+powers[i])+'</span><strong>'+pct(r.value,3)+'</strong>'+
-    '<small>'+fmt(r.position,7)+' nm ↗</small></button>').join('')+'</div>'+
+    '<small>'+(flat(r)?tr('无明显起伏','Flat trace'):fmt(r.position,7)+' nm ↗')+'</small></button>').join('')+'</div>'+
     note(tr('按波长积分的全带平均','Wavelength-weighted averages')+'　'+results.map((r,i)=>powers[i]+' '+pct(r.mean)).join('　')))
   results.forEach((r,i)=>click('jump'+i,()=>state.mark(r.index)))
   prepare()
@@ -2786,14 +2903,14 @@ function angularLab(state) {
 return {feedback,markerControls,updateMarker,spectralLab,fieldLab,angularLab}
 })()
 
-const module16=(()=>{
+const module17=(()=>{
 const { tr,el,html,text,fmt,pct,field,button,select,click,change,num,str,table,panel,row,metrics,chip,note,download,jsonOut,progress,jobRunner,modal,dialogAction,polItems }=module11
-const { canvas,lines,series,swatches,histogram }=module14
+const { canvas,lines,series,swatches,histogram }=module15
 const { evaluateDesign }=module8
 const { settings }=module4
 const { numericCsv }=module5
 const { editFilm }=module12
-const { feedback,markerControls }=module15
+const { feedback,markerControls }=module16
 const { band }=module6
 
 const pp=x=>fmt(100*x,5)
@@ -2974,7 +3091,7 @@ function processLab(state) {
 return {pp,variables,listenVariables,variableTable,designLab,processLab}
 })()
 
-const module17=(()=>{
+const module18=(()=>{
 const { between, decimal, guard, gaussian, uniform }=module0
 const { choice, compile, changeThickness, point }=module4
 const { example }=module6
@@ -3060,8 +3177,8 @@ function countExample() {
 return {countHeader,calibrate,countExample}
 })()
 
-const module18=(()=>{
-const { calibrate, countExample }=module17
+const module19=(()=>{
+const { calibrate, countExample }=module18
 const { measurementsCsv }=module9
 const { tr,el,html,text,fmt,field,button,click,change,num,table,row,note,download,jsonOut,localFile }=module11
 
@@ -3135,7 +3252,7 @@ function countControls(active,apply) {
 return {countPanel,countControls}
 })()
 
-const module19=(()=>{
+const module20=(()=>{
 const { between,exact,finish,guard,integer }=module0
 const { choice,compile }=module4
 const { fitSteps }=module9
@@ -3179,10 +3296,10 @@ function compareFits(model,data,change,options={}) {
 return {variant,alternativeSteps,comparison,compareFits}
 })()
 
-const module20=(()=>{
+const module21=(()=>{
 const { tr,el,html,text,fmt,field,button,select,click,change,num,str,table,row,note,jsonOut }=module11
 const { materialList }=module12
-const { comparison }=module19
+const { comparison }=module20
 
 function comparisonPanel() {
   return '<details id="compareBox"><summary>'+tr('检查模型偏差 · 换材料或改变入射角','Model sensitivity · Material or angle')+
@@ -3258,16 +3375,16 @@ function attachComparison(state,jobs,base,options) {
 return {comparisonPanel,attachComparison}
 })()
 
-const module21=(()=>{
+const module22=(()=>{
 const { tr,el,html,text,fmt,field,button,select,click,change,num,str,table,panel,row,metrics,chip,note,download,jsonOut,progress,jobRunner,localFile,options }=module11
-const { canvas,lines,series,swatches }=module14
+const { canvas,lines,series,swatches }=module15
 const { parseMeasurements,measurementsCsv }=module9
 const { readVase,oxideReference,measuredExample }=module10
 const { numericCsv }=module5
-const { variables,listenVariables,variableTable }=module16
+const { variables,listenVariables,variableTable }=module17
 const { example }=module6
-const { countPanel,countControls }=module18
-const { comparisonPanel,attachComparison }=module20
+const { countPanel,countControls }=module19
+const { comparisonPanel,attachComparison }=module21
 
 function fitLab(state) {
   const {project,model}=state
@@ -3442,10 +3559,10 @@ function fitLab(state) {
 return {fitLab}
 })()
 
-const module22=(()=>{
+const module23=(()=>{
 const { tr,el,html,text,fmt,pct,field,button,select,click,change,num,str,table,panel,row,metrics,chip,note,download,jsonOut,progress,jobRunner,localFile }=module11
-const { canvas,lines,series,swatches }=module14
-const { feedback,markerControls }=module15
+const { canvas,lines,series,swatches }=module15
+const { feedback,markerControls }=module16
 const { nearest,numericCsv }=module5
 const { parseSource }=module13
 
@@ -3620,12 +3737,12 @@ function detectorLab(state) {
 return {windowLab,sensorLab,detectorLab}
 })()
 
-const module23=(()=>{
+const module24=(()=>{
 const { compile }=module4
 const { mapSteps,sweepSteps,spectrum,windowPlate }=module5
 const { evaluateDesign,designSteps,toleranceSteps,reviewSteps }=module8
 const { fitSteps,scanSteps }=module9
-const { alternativeSteps }=module19
+const { alternativeSteps }=module20
 const { detectorSteps,sensorSteps }=module13
 
 // The same static, CSP-hashed script runs inside a disposable dedicated worker.
@@ -3674,7 +3791,7 @@ function serve() {
 return {serve}
 })()
 
-const module24=(()=>{
+const module25=(()=>{
 // Generated by tools/study.mjs from validation/process.json
 const study = {
   "drawsPerDesign": 16384,
@@ -3721,13 +3838,13 @@ const study = {
 return {study}
 })()
 
-const module25=(()=>{
-const { study }=module24
+const module26=(()=>{
+const { study }=module25
 const { example }=module6
 const { changeThickness }=module4
 const { nearest,numericCsv }=module5
 const { tr,el,html,text,fmt,pct,field,button,select,click,change,num,table,panel,row,metrics,chip,note,download,jsonOut,progress,jobRunner }=module11
-const { canvas,lines,series,swatches }=module14
+const { canvas,lines,series,swatches }=module15
 const { updateMaterial }=module12
 
 const modes=()=>[['search',tr('原始网格','Original grid')],['refine',tr('追加波长','Refined grid')],['drift',tr('考虑共模偏差','Drift-aware')]]
@@ -3874,7 +3991,7 @@ function reviewLab(state) {
 return {loadStudy,reviewLab}
 })()
 
-const module26=(()=>{
+const module27=(()=>{
 const { guard }=module0
 const { compile,parseProject }=module4
 const { nearest,spectrum }=module5
@@ -3882,12 +3999,12 @@ const { example,presets }=module6
 const { measuredExample,biasExample }=module10
 const { tr,en,language,el,html,text,esc,fmt,field,button,select,options,click,change,num,str,note,modal,notice,protect,jsonOut,localFile,polItems,calculate }=module11
 const { drawStack,updateMaterial }=module12
-const { spectralLab,fieldLab,angularLab,updateMarker }=module15
-const { fitLab }=module21
-const { designLab,processLab }=module16
-const { windowLab,detectorLab,sensorLab }=module22
-const { serve }=module23
-const { loadStudy,reviewLab }=module25
+const { spectralLab,fieldLab,angularLab,updateMarker }=module16
+const { fitLab }=module22
+const { designLab,processLab }=module17
+const { windowLab,detectorLab,sensorLab }=module23
+const { serve }=module24
+const { loadStudy,reviewLab }=module26
 
 const labs=[
   ['spectra','光谱','Spectrum',spectralLab],
@@ -3914,7 +4031,7 @@ function mark(index) {
 }
 function current() {
   return {project:state.project,id:state.id,marker:state.model.grid[state.index],active:state.active,tab:state.tab,
-    trace:state.trace,observations:state.observations,edited:state.edited,caseMode:state.caseMode}
+    trace:state.trace,resolution:state.resolution,observations:state.observations,edited:state.edited,caseMode:state.caseMode}
 }
 function compute(project,done) {
   const model=compile(project)
@@ -3943,7 +4060,7 @@ function compute(project,done) {
 function install(computed,opts) {
   const {model}=computed
   const {tab='spectra',trace='power',id=null,active=0,observations=null,autoFit=false}=opts
-  Object.assign(state,computed,{id,probeNm:null,edited:!!opts.edited,caseMode:opts.edited?null:opts.caseMode,
+  Object.assign(state,computed,{id,probeNm:null,resolution:opts.resolution,edited:!!opts.edited,caseMode:opts.edited?null:opts.caseMode,
     active:Math.max(0,Math.min(active,model.thicknessNm.length-1)),
     index:nearest(model.grid,opts.marker??model.grid[Math.floor(model.grid.length/2)]),tab,trace,observations,autoFit})
   render()
@@ -3989,7 +4106,8 @@ function choose(id,tab=shortcuts.get(id)??'spectra') {
   const spec=presets.find(x=>x.id===id)
   guard(spec,'Unknown example')
   const observations=id==='oxide'?{labels:['模拟 · SiO₂ 103.4 nm','Synthetic · SiO₂ 103.4 nm'],data:measuredExample().data}:null
-  load(example(id),{marker:spec.marker,id,tab,trace:id==='arc'?'compare':'power',observations,autoFit:tab==='fit'})
+  const trace=id==='arc'?'compare':id==='cavity'?'resolution':'power'
+  load(example(id),{marker:spec.marker,id,tab,trace,observations,autoFit:tab==='fit'})
 }
 function header() {
   const label=tr('选择示例','Select a model')

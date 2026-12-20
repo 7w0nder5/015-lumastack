@@ -15,7 +15,7 @@ LumaStack 是一个面向光电子器件、光学镀膜和半导体薄膜测量�
 | 要解决的问题 | 切入示例 | 得到什么 |
 | --- | --- | --- |
 | 反射镜的高反带有多宽 | [1064 nm 介质镜](https://7w0nder5.github.io/015-lumastack/#mirror) | s/p 光谱、角谱热图、复振幅、群延迟 |
-| 光场在哪一层增强 | [1550 nm 缺陷腔](https://7w0nder5.github.io/015-lumastack/#cavity) | 深度场强、净功率流、局部吸收和膜厚灵敏度 |
+| 光谱仪能否分辨透射峰 | [1550 nm 缺陷腔](https://7w0nder5.github.io/015-lumastack/#cavity) | 高斯和三角线形的模拟读数，切到场分布查看场强和局部吸收 |
 | 斜入射下怎样降低硅片反射 | [双层减反膜](https://7w0nder5.github.io/015-lumastack/#arc) | 多角度、多偏振目标，联动厚度和加密复查 |
 | 分光膜厚度波动会影响多少样品 | [金属分光膜](https://7w0nder5.github.io/015-lumastack/#splitter) | 整套膜系抽样、最差波长、失效记录和最差工程 |
 | 椭偏读数能否确定氧化层厚度 | [氧化层反演](https://7w0nder5.github.io/015-lumastack/#oxide) | 拟合、留出角度核查、局部秩、材料与角度对照 |
@@ -25,6 +25,10 @@ LumaStack 是一个面向光电子器件、光学镀膜和半导体薄膜测量�
 
 [![光谱与膜层编辑器，共用 1064 nm 频标](docs/mirror.png)](https://7w0nder5.github.io/015-lumastack/)
 
+## 同一片滤光片，两个读数
+
+[打开 1550 nm 窄带滤光片](https://7w0nder5.github.io/015-lumastack/#cavity)，将高斯半高全宽从 5 nm 改为 2 nm。采样间隔保持 0.25 nm，中心模拟读数从 **83.951%** 升到 **93.936%**。理想透射率始终是 **96.699%**。[连续积分核查](docs/validation.md#采样间隔与仪器带宽)
+
 ## 复现一个测量问题
 
 1. 打开 [测厚偏差案例](https://7w0nder5.github.io/015-lumastack/#bias)。用两种 SiO₂ 光学常数拟合同一组含噪模拟观测。两次核查残差相近，厚度估计却相差约 **0.0381 nm**。
@@ -32,7 +36,9 @@ LumaStack 是一个面向光电子器件、光学镀膜和半导体薄膜测量�
 3. 对照 [FAIRmat 公开 RC2 数据](https://github.com/FAIRmat-NFDI/pynxtools-ellips/blob/96a451665f9415317a69d3028ff15e4f47dce4e7/examples/test-data.dat)。固定材料模型，用 50° 与 60° 的 2,004 条观测拟合，70° 的 1,002 条观测独立核查。该模型得到 **2.11158 nm**。更换色散数据后结果会变化，文件标称 2 nm 不能作为溯源真值。[复现实验](docs/validation.md#公开测量回放)
 
 <details>
-<summary>查看测厚对照和角谱界面</summary>
+<summary>查看仪器带宽、测厚对照和角谱界面</summary>
+
+![同一波长上的理想光谱和仪器模拟读数](docs/bandpass.png)
 
 ![两种材料模型对同一组观测的拟合与核查](docs/bias.png)
 
@@ -48,6 +54,7 @@ LumaStack 是一个面向光电子器件、光学镀膜和半导体薄膜测量�
 
 ```sh
 node cli.mjs point examples/mirror.json 1064
+node cli.mjs instrument-csv examples/cavity.json 5 gaussian > readings.csv
 node cli.mjs optimized examples/edge.json examples/drift.json > optimized.json
 node cli.mjs check optimized.json 32
 node cli.mjs compare examples/thin-oxide.json examples/bias.csv examples/film-change.json

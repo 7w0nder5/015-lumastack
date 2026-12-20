@@ -79,6 +79,31 @@ node cli.mjs vase out/test-data.dat 400 900 70 -1 > public.csv
 node cli.mjs fit examples/thin-oxide.json public.csv examples/relative.json
 ```
 
+## 采样间隔与仪器带宽
+
+[打开 1550 nm 滤光片](https://7w0nder5.github.io/015-lumastack/#cavity) · [独立计算](../validation/instrument.py) · [数值记录](../validation/instrument.json)
+
+示例有 23 层，法向非偏振入射，光谱间隔固定为 0.25 nm。1550 nm 处理想透射率为 96.6993%。假定光谱辐照度和探测器响应平坦，仪器线形只改变模拟读数。表中末列是 1549–1551 nm 的九个采样位置上的最小读数。
+
+| 高斯半高全宽 nm | 1550 nm 离散读数 | 1550 nm 连续积分 | 带内最小读数 |
+| ---: | ---: | ---: | ---: |
+| 1 | 95.9640% | 95.9639% | 92.1241% |
+| 2 | 93.9358% | 93.9351% | 90.5062% |
+| 5 | 83.9507% | 83.9477% | 81.9286% |
+| 10 | 67.1591% | 67.1558% | 66.3325% |
+
+若直接以 88% 下限检查这些模拟读数，2 nm 与 5 nm 带宽会给出相反结论。样品和光谱间隔在此实验中都没有变化。验收前要明确指标描述的是理想单色响应，还是指定仪器配置下的读数。
+
+- 在相同网格上，用 Python tmm 和 NumPy 卷积独立复算通信窄带滤光片、45° 金属分光膜。两种线形、12 组设置共 6490 个有效波长位置。三个功率读数的最大绝对差均小于 2.16×10⁻¹⁴。
+- 再用 SciPy 在 1550 nm 附近直接调用 tmm 作连续积分，高斯延伸到 ±8σ，三角线形覆盖全宽。与页面的离散计算相比，四种高斯宽度的最大差为 0.00334 个百分点以内。三角线形的最大差约 0.04172 个百分点。连续积分对照还反映了有限步长和截断造成的误差。
+- 在视图中比较功率的操作不会改变优化目标、角谱或反演。实际仪器需用校准得到的线形与响应曲线核对。
+
+```sh
+node cli.mjs instrument examples/cavity.json 5 gaussian
+node cli.mjs instrument-csv examples/cavity.json 2 triangle
+python validation/instrument.py
+```
+
 ## 光学实现对照
 
 [参考程序](../validation/reference.py) 使用 [Python tmm](https://github.com/sbyrnes321/tmm) 0.2.0、NumPy 2.5.5 和 SciPy 1.18.1。十个基础工程逐点比较两个偏振，另检查 510 个场位置和 401 个厚窗口样点。对照共享相同的光学常数输入。光学算法一致不保证材料表符合手中的器件。[完整数值](../validation/reference.json)
@@ -110,6 +135,7 @@ node validation/capacity.mjs
 python -m pip install -r validation/requirements.txt
 python validation/library.py out/sources --fetch
 python validation/reference.py
+python validation/instrument.py
 python validation/public.py out/test-data.dat --fetch
 python validation/process.py
 python validation/retrieval.py

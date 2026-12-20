@@ -37,7 +37,7 @@ function mark(index) {
 }
 function current() {
   return {project:state.project,id:state.id,marker:state.model.grid[state.index],active:state.active,tab:state.tab,
-    trace:state.trace,observations:state.observations,edited:state.edited,caseMode:state.caseMode}
+    trace:state.trace,resolution:state.resolution,observations:state.observations,edited:state.edited,caseMode:state.caseMode}
 }
 function compute(project,done) {
   const model=compile(project)
@@ -66,7 +66,7 @@ function compute(project,done) {
 function install(computed,opts) {
   const {model}=computed
   const {tab='spectra',trace='power',id=null,active=0,observations=null,autoFit=false}=opts
-  Object.assign(state,computed,{id,probeNm:null,edited:!!opts.edited,caseMode:opts.edited?null:opts.caseMode,
+  Object.assign(state,computed,{id,probeNm:null,resolution:opts.resolution,edited:!!opts.edited,caseMode:opts.edited?null:opts.caseMode,
     active:Math.max(0,Math.min(active,model.thicknessNm.length-1)),
     index:nearest(model.grid,opts.marker??model.grid[Math.floor(model.grid.length/2)]),tab,trace,observations,autoFit})
   render()
@@ -112,7 +112,8 @@ function choose(id,tab=shortcuts.get(id)??'spectra') {
   const spec=presets.find(x=>x.id===id)
   guard(spec,'Unknown example')
   const observations=id==='oxide'?{labels:['模拟 · SiO₂ 103.4 nm','Synthetic · SiO₂ 103.4 nm'],data:measuredExample().data}:null
-  load(example(id),{marker:spec.marker,id,tab,trace:id==='arc'?'compare':'power',observations,autoFit:tab==='fit'})
+  const trace=id==='arc'?'compare':id==='cavity'?'resolution':'power'
+  load(example(id),{marker:spec.marker,id,tab,trace,observations,autoFit:tab==='fit'})
 }
 function header() {
   const label=tr('选择示例','Select a model')

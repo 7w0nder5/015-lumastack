@@ -4,7 +4,7 @@ LumaStack 015   /   1.0.0
 解压后用 Microsoft Edge 打开 LumaStack.html。所有计算在本机完成。
 无需安装 Node.js 或 Python。材料来源和公开数据链接需要网络。
 
-右上角切换工程。先试这三项。
+右上角切换工程。先试这四项。
 
 1. 案例 · 滤光片漏检
    看 443.90625 nm 处的透射谷。比较原始网格、追加波长、考虑共模偏差。
@@ -15,6 +15,10 @@ LumaStack 015   /   1.0.0
    入射光谱选择 CSV，导入 examples/led.csv 并计算。
    改变收集概率后可重复积分，无需重新选择文件。
 
+4. 通信窄带滤光片
+   保持 1550 nm，把高斯半高全宽从 5 nm 改成 2 nm。
+   对比模拟仪器读数与理想透射率，再切换三角线形。
+
 工程 JSON 只包含膜系、材料、扫描、设计目标和变量。
 测量数据、光源和各项报告单独导出。载入示例或其他工程会清空撤销历史。
 examples 中的 counts.csv、measurement.csv、bias.csv 和 led.csv 都是模拟数据。
@@ -23,6 +27,7 @@ SHA256SUMS.txt 列出每个文件的 SHA-256。
 
 Open LumaStack.html in Microsoft Edge after extracting the archive.
 Select EN to change language. Try Filter inspection, Metrology bias or Thin silicon absorber.
+In Telecom filter, reduce the Gaussian FWHM from 5 nm to 2 nm and compare the readings.
 The app runs locally. Data references are external links. Examples are simulations.
 Open project accepts stack JSON files. Measurement and source CSV files have separate import controls.
 Export results separately before switching examples. The archive excludes the public instrument file.

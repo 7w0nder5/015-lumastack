@@ -11,6 +11,7 @@ import { fitThickness,parseMeasurements,measurementsCsv,scanSteps } from './src/
 import { readVase } from './src/measurement.mjs'
 import { calibrate } from './src/calibration.mjs'
 import { compareFits } from './src/comparison.mjs'
+import { instrument,instrumentCsv } from './src/instrument.mjs'
 
 const usage=[
   'LumaStack · single-project commands use a JSON file as PROJECT.',
@@ -20,6 +21,7 @@ const usage=[
   'node cli.mjs point|field|field-csv PROJECT NM [optional angle for point, samples per layer for field]',
   'node cli.mjs map PROJECT FROM_DEG TO_DEG STEPS R|T|A',
   'node cli.mjs phase PROJECT s|p r|t',
+  'node cli.mjs instrument|instrument-csv PROJECT FWHM_NM gaussian|triangle',
   'node cli.mjs window PROJECT EXIT_N SINGLE_PASS_POWER',
   'node cli.mjs sensor PROJECT NM FROM_DEG TO_DEG STEPS DELTA_N',
   'node cli.mjs detector|detector-csv PROJECT CONFIG [IRRADIANCE_CSV]',
@@ -95,6 +97,12 @@ function run([op,...args]) {
         polarization:m.project.sweep.polarization}))
     }
     case 'phase': count(3); return numericCsv(phaseTrace(spectrum(model()),args[1],args[2]))
+    case 'instrument':
+    case 'instrument-csv': {
+      count(3)
+      const result=instrument(spectrum(model()),num(1),args[2])
+      return op==='instrument'?result:instrumentCsv(result)
+    }
     case 'window': count(3); return numericCsv(windowPlate(model(),num(1),num(2)))
     case 'sensor': {
       count(6)

@@ -1,0 +1,118 @@
+{
+  "numpy": "2.5.5",
+  "tmm": "0.2.0",
+  "scipy": "1.18.1",
+  "cavity": [
+    {
+      "shape": "gaussian",
+      "fwhmNm": 1,
+      "validSamples": 627,
+      "idealT": 0.9669933573302473,
+      "readT": 0.9596403166204652,
+      "integratedT": 0.9596392842451564,
+      "differenceT": 1.032375308795963e-06,
+      "minReadT1549to1551": 0.9212406432946075
+    },
+    {
+      "shape": "triangle",
+      "fwhmNm": 1,
+      "validSamples": 633,
+      "idealT": 0.9669933573302473,
+      "readT": 0.9605748670283243,
+      "integratedT": 0.9601576642851053,
+      "differenceT": 0.00041720274321899176,
+      "minReadT1549to1551": 0.9219787979698822
+    },
+    {
+      "shape": "gaussian",
+      "fwhmNm": 2,
+      "validSamples": 613,
+      "idealT": 0.9669933573302473,
+      "readT": 0.9393577714474705,
+      "integratedT": 0.9393513875991978,
+      "differenceT": 6.3838482726730206e-06,
+      "minReadT1549to1551": 0.9050619879709672
+    },
+    {
+      "shape": "triangle",
+      "fwhmNm": 2,
+      "validSamples": 625,
+      "idealT": 0.9669933573302473,
+      "readT": 0.9413143161428205,
+      "integratedT": 0.9409433360746685,
+      "differenceT": 0.0003709800681519493,
+      "minReadT1549to1551": 0.9067310742641556
+    },
+    {
+      "shape": "gaussian",
+      "fwhmNm": 5,
+      "validSamples": 573,
+      "idealT": 0.9669933573302473,
+      "readT": 0.8395067247109965,
+      "integratedT": 0.8394765674882433,
+      "differenceT": 3.0157222753235402e-05,
+      "minReadT1549to1551": 0.8192861371787422
+    },
+    {
+      "shape": "triangle",
+      "fwhmNm": 5,
+      "validSamples": 601,
+      "idealT": 0.9669933573302473,
+      "readT": 0.8420703391122641,
+      "integratedT": 0.8418613615476316,
+      "differenceT": 0.000208977564632562,
+      "minReadT1549to1551": 0.8220700390461498
+    },
+    {
+      "shape": "gaussian",
+      "fwhmNm": 10,
+      "validSamples": 505,
+      "idealT": 0.9669933573302473,
+      "readT": 0.6715910096651988,
+      "integratedT": 0.6715577031373129,
+      "differenceT": 3.3306527885912374e-05,
+      "minReadT1549to1551": 0.6633254471595482
+    },
+    {
+      "shape": "triangle",
+      "fwhmNm": 10,
+      "validSamples": 561,
+      "idealT": 0.9669933573302473,
+      "readT": 0.6707959102697593,
+      "integratedT": 0.6707142496419699,
+      "differenceT": 8.166062778935945e-05,
+      "minReadT1549to1551": 0.6627583027473112
+    }
+  ],
+  "splitter": [
+    {
+      "shape": "gaussian",
+      "fwhmNm": 5.35,
+      "validSamples": 441
+    },
+    {
+      "shape": "triangle",
+      "fwhmNm": 5.35,
+      "validSamples": 449
+    },
+    {
+      "shape": "gaussian",
+      "fwhmNm": 11,
+      "validSamples": 423
+    },
+    {
+      "shape": "triangle",
+      "fwhmNm": 11,
+      "validSamples": 439
+    }
+  ],
+  "maxDifference": {
+    "wavelengthNm": 0,
+    "R": 4.873879078104437e-14,
+    "readR": 2.1510571102112408e-14,
+    "T": 4.973799150320701e-14,
+    "readT": 2.142730437526552e-14,
+    "A": 1.0769163338864018e-14,
+    "readA": 4.6074255521944e-15
+  }
+}
