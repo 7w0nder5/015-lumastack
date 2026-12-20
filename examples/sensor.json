@@ -1,0 +1,42 @@
+{
+  "format": "lumastack.project.v1",
+  "name": "Gold film sensor",
+  "incident": "prism",
+  "substrate": "water",
+  "layers": [
+    {
+      "material": "gold",
+      "thicknessNm": 48
+    }
+  ],
+  "sweep": {
+    "startNm": 520,
+    "stopNm": 820,
+    "points": 301,
+    "angleDeg": 72,
+    "polarization": "p"
+  },
+  "goals": [
+    {
+      "quantity": "R",
+      "relation": "max",
+      "target": 0.05,
+      "startNm": 633,
+      "stopNm": 633,
+      "angleDeg": 72,
+      "polarization": "p",
+      "points": 1,
+      "weight": 1
+    }
+  ],
+  "variables": [
+    {
+      "layers": [
+        1
+      ],
+      "minNm": 28,
+      "maxNm": 85
+    }
+  ],
+  "materials": []
+}

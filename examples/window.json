@@ -1,0 +1,53 @@
+{
+  "format": "lumastack.project.v1",
+  "name": "Coated window",
+  "incident": "air",
+  "substrate": "glass",
+  "layers": [
+    {
+      "material": "fluoride",
+      "thicknessNm": 99.74568731323802
+    }
+  ],
+  "sweep": {
+    "startNm": 380,
+    "stopNm": 780,
+    "points": 401,
+    "angleDeg": 0,
+    "polarization": "mean"
+  },
+  "goals": [
+    {
+      "quantity": "T",
+      "relation": "min",
+      "target": 0.98,
+      "startNm": 420,
+      "stopNm": 700,
+      "angleDeg": 0,
+      "polarization": "mean",
+      "points": 29,
+      "weight": 1
+    },
+    {
+      "quantity": "T",
+      "relation": "min",
+      "target": 0.97,
+      "startNm": 420,
+      "stopNm": 700,
+      "angleDeg": 40,
+      "polarization": "mean",
+      "points": 29,
+      "weight": 1
+    }
+  ],
+  "variables": [
+    {
+      "layers": [
+        1
+      ],
+      "minNm": 50,
+      "maxNm": 155
+    }
+  ],
+  "materials": []
+}

@@ -1,0 +1,57 @@
+{
+  "format": "lumastack.project.v1",
+  "name": "Thin silicon absorber",
+  "incident": "air",
+  "substrate": "glass",
+  "layers": [
+    {
+      "material": "nitride",
+      "thicknessNm": 72
+    },
+    {
+      "material": "silicon",
+      "thicknessNm": 1350
+    },
+    {
+      "material": "silver",
+      "thicknessNm": 120
+    }
+  ],
+  "sweep": {
+    "startNm": 400,
+    "stopNm": 1100,
+    "points": 351,
+    "angleDeg": 0,
+    "polarization": "mean"
+  },
+  "goals": [
+    {
+      "quantity": "R",
+      "relation": "max",
+      "target": 0.28,
+      "startNm": 430,
+      "stopNm": 850,
+      "angleDeg": 0,
+      "polarization": "mean",
+      "points": 85,
+      "weight": 1
+    }
+  ],
+  "variables": [
+    {
+      "layers": [
+        1
+      ],
+      "minNm": 28,
+      "maxNm": 150
+    },
+    {
+      "layers": [
+        2
+      ],
+      "minNm": 800,
+      "maxNm": 2000
+    }
+  ],
+  "materials": []
+}

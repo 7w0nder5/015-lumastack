@@ -1,0 +1,55 @@
+{
+  "node": "v24.22.0",
+  "platform": "win32",
+  "arch": "x64",
+  "checks": {
+    "sweep": {
+      "layers": 200,
+      "wavelengths": 10001,
+      "peakPowerError": 7.105427357601002e-14,
+      "seconds": 2.389
+    },
+    "depth": {
+      "films": 200,
+      "points": 100000,
+      "lossError": 1.915837744194086e-46,
+      "seconds": 0.213
+    },
+    "targets": {
+      "layers": 200,
+      "points": 31986,
+      "minimumMargin": 0.009999999999999232,
+      "seconds": 8.06
+    },
+    "map": {
+      "films": 15,
+      "angles": 721,
+      "wavelengths": 1109,
+      "cells": 799589,
+      "seconds": 21.502
+    },
+    "process": {
+      "trials": 100000,
+      "passed": 98595,
+      "seconds": 0.389
+    },
+    "fit": {
+      "observations": 12000,
+      "thicknessErrorNm": 1.5974421785358572e-10,
+      "seconds": 0.915
+    },
+    "variables-silica": {
+      "variables": 16,
+      "rank": 15,
+      "maxThicknessErrorNm": null,
+      "seconds": 0.139
+    },
+    "variables-glass": {
+      "variables": 16,
+      "rank": 16,
+      "maxThicknessErrorNm": 2.3845814212108962e-11,
+      "seconds": 0.12
+    }
+  },
+  "peakRssMiB": 527.1
+}

@@ -1,0 +1,82 @@
+{
+  "numpy": "2.5.5",
+  "tmm": "0.2.0",
+  "scipy": "1.18.1",
+  "polarizedPoints": 8836,
+  "sweeps": [
+    {
+      "example": "arc",
+      "samples": 301,
+      "maxDifference": 1.5543122344752192e-15
+    },
+    {
+      "example": "mirror",
+      "samples": 489,
+      "maxDifference": 1.4807645113133587e-14
+    },
+    {
+      "example": "cavity",
+      "samples": 641,
+      "maxDifference": 5.234736880915009e-14
+    },
+    {
+      "example": "oxide",
+      "samples": 501,
+      "maxDifference": 1.3696364167478089e-15
+    },
+    {
+      "example": "detector",
+      "samples": 351,
+      "maxDifference": 3.299585817671892e-14
+    },
+    {
+      "example": "sensor",
+      "samples": 301,
+      "maxDifference": 7.206433621630208e-14
+    },
+    {
+      "example": "window",
+      "samples": 401,
+      "maxDifference": 1.4432899320127035e-15
+    },
+    {
+      "example": "splitter",
+      "samples": 461,
+      "maxDifference": 1.887379141862766e-15
+    },
+    {
+      "example": "gaas",
+      "samples": 421,
+      "maxDifference": 5.7692218971799145e-15
+    },
+    {
+      "example": "edge",
+      "samples": 551,
+      "maxDifference": 9.884258910959168e-15
+    }
+  ],
+  "fieldLocations": 510,
+  "windowSamples": 401,
+  "sensor": {
+    "shiftDeg": 0.7360813921111458,
+    "sensitivityDegPerRIU": 147.21627842222915
+  },
+  "simulatedCurrentMAcm2": 18.534194645999953,
+  "maxDifference": {
+    "wavelength": 0,
+    "r": 5.1630818881532265e-14,
+    "t": 7.206433621630208e-14,
+    "R": 4.873879078104437e-14,
+    "T": 4.973799150320701e-14,
+    "A": 1.1879386363489175e-14,
+    "layerAbsorption": 9.43689570931383e-15,
+    "thicknessDerivative": 4.5560722758522385e-11,
+    "fieldIntensity": 3.186340080674199e-14,
+    "flux": 1.0880185641326534e-14,
+    "absorptionPerNm": 2.220446049250313e-16,
+    "incoherentWindow": 1.4432899320127035e-15,
+    "dipAngleDeg": 5.6829051686690946e-08,
+    "dipReflectance": 6.395708615491991e-16,
+    "currentMAcm2": 1.4210854715202004e-14
+  }
+}

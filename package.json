@@ -1,0 +1,15 @@
+{
+  "name": "lumastack-optics",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline thin-film optics, coating design and spectroscopic thickness retrieval",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node tools/study.mjs && node tools/materials.mjs && node tools/build.mjs",
+    "test": "node --test",
+    "soak": "node validation/stress.mjs --batches 6",
+    "examples": "node tools/examples.mjs && node tools/study.mjs",
+    "capacity": "node validation/capacity.mjs"
+  }
+}

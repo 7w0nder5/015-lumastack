@@ -1,0 +1,28 @@
+LumaStack 015   /   1.0.0
+光电薄膜设计与测量分析   ·   Thin-film optics and metrology
+
+解压后用 Microsoft Edge 打开 LumaStack.html。所有计算在本机完成。
+无需安装 Node.js 或 Python。材料来源和公开数据链接需要网络。
+
+右上角切换工程。先试这三项。
+
+1. 案例 · 滤光片漏检
+   看 443.90625 nm 处的透射谷。比较原始网格、追加波长、考虑共模偏差。
+   点击“查看此处场分布”检查膜内能量，再点撤销返回。
+2. 案例 · 测厚偏差
+   同一份模拟数据，比较两种二氧化硅材料模型。查看拟合和核查残差。
+3. 薄硅吸收与光电流
+   入射光谱选择 CSV，导入 examples/led.csv 并计算。
+   改变收集概率后可重复积分，无需重新选择文件。
+
+工程 JSON 只包含膜系、材料、扫描、设计目标和变量。
+测量数据、光源和各项报告单独导出。载入示例或其他工程会清空撤销历史。
+examples 中的 counts.csv、measurement.csv、bias.csv 和 led.csv 都是模拟数据。
+manual.md 说明输入格式和步骤，methods.md 说明算法边界，materials.md 记录材料来源。
+SHA256SUMS.txt 列出每个文件的 SHA-256。
+
+Open LumaStack.html in Microsoft Edge after extracting the archive.
+Select EN to change language. Try Filter inspection, Metrology bias or Thin silicon absorber.
+The app runs locally. Data references are external links. Examples are simulations.
+Open project accepts stack JSON files. Measurement and source CSV files have separate import controls.
+Export results separately before switching examples. The archive excludes the public instrument file.

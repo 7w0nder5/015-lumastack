@@ -1,0 +1,30 @@
+{
+  "format": "lumastack.project.v1",
+  "name": "SiO₂ / Si · thin oxide",
+  "incident": "air",
+  "substrate": "silicon",
+  "layers": [
+    {
+      "material": "silica",
+      "thicknessNm": 4
+    }
+  ],
+  "sweep": {
+    "startNm": 400,
+    "stopNm": 900,
+    "points": 501,
+    "angleDeg": 70,
+    "polarization": "mean"
+  },
+  "goals": [],
+  "variables": [
+    {
+      "layers": [
+        1
+      ],
+      "minNm": 0.05,
+      "maxNm": 8
+    }
+  ],
+  "materials": []
+}

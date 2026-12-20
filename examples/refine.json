@@ -1,0 +1,7 @@
+{
+  "starts": 5,
+  "iterations": 50,
+  "reserve": 0.001,
+  "refinements": 4,
+  "driftFraction": 0
+}

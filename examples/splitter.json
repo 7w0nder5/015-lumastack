@@ -1,0 +1,86 @@
+{
+  "format": "lumastack.project.v1",
+  "name": "Metal beam splitter",
+  "incident": "air",
+  "substrate": "glass",
+  "layers": [
+    {
+      "material": "silica",
+      "thicknessNm": 40
+    },
+    {
+      "material": "silver",
+      "thicknessNm": 18
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 45
+    }
+  ],
+  "sweep": {
+    "startNm": 390,
+    "stopNm": 850,
+    "points": 461,
+    "angleDeg": 45,
+    "polarization": "mean"
+  },
+  "goals": [
+    {
+      "quantity": "R",
+      "relation": "min",
+      "target": 0.43,
+      "startNm": 500,
+      "stopNm": 650,
+      "angleDeg": 45,
+      "polarization": "mean",
+      "points": 21,
+      "weight": 1
+    },
+    {
+      "quantity": "R",
+      "relation": "max",
+      "target": 0.51,
+      "startNm": 500,
+      "stopNm": 650,
+      "angleDeg": 45,
+      "polarization": "mean",
+      "points": 21,
+      "weight": 1
+    },
+    {
+      "quantity": "T",
+      "relation": "min",
+      "target": 0.43,
+      "startNm": 500,
+      "stopNm": 650,
+      "angleDeg": 45,
+      "polarization": "mean",
+      "points": 21,
+      "weight": 1
+    }
+  ],
+  "variables": [
+    {
+      "layers": [
+        1
+      ],
+      "minNm": 5,
+      "maxNm": 130
+    },
+    {
+      "layers": [
+        2
+      ],
+      "minNm": 9,
+      "maxNm": 40
+    },
+    {
+      "layers": [
+        3
+      ],
+      "minNm": 5,
+      "maxNm": 130
+    }
+  ],
+  "materials": []
+}

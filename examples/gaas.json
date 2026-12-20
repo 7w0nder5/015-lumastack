@@ -1,0 +1,57 @@
+{
+  "format": "lumastack.project.v1",
+  "name": "GaAs photodetector",
+  "incident": "air",
+  "substrate": "glass",
+  "layers": [
+    {
+      "material": "hafnia",
+      "thicknessNm": 98
+    },
+    {
+      "material": "gaas",
+      "thicknessNm": 600
+    },
+    {
+      "material": "gold",
+      "thicknessNm": 120
+    }
+  ],
+  "sweep": {
+    "startNm": 400,
+    "stopNm": 820,
+    "points": 421,
+    "angleDeg": 0,
+    "polarization": "mean"
+  },
+  "goals": [
+    {
+      "quantity": "A",
+      "relation": "min",
+      "target": 0.88,
+      "startNm": 735,
+      "stopNm": 810,
+      "angleDeg": 0,
+      "polarization": "mean",
+      "points": 31,
+      "weight": 1
+    }
+  ],
+  "variables": [
+    {
+      "layers": [
+        1
+      ],
+      "minNm": 15,
+      "maxNm": 155
+    },
+    {
+      "layers": [
+        2
+      ],
+      "minNm": 200,
+      "maxNm": 1050
+    }
+  ],
+  "materials": []
+}

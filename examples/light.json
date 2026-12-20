@@ -1,0 +1,11 @@
+{
+  "source": {
+    "type": "thermal",
+    "temperatureK": 5778,
+    "powerWm2": 1000
+  },
+  "activeLayers": [
+    2
+  ],
+  "collection": 0.85
+}

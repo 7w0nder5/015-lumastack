@@ -1,0 +1,7 @@
+{
+  "commonFraction": 0.004,
+  "independentFraction": 0.012,
+  "trials": 1024,
+  "seed": 15,
+  "subdivisions": 8
+}

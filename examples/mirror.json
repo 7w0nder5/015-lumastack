@@ -1,0 +1,144 @@
+{
+  "format": "lumastack.project.v1",
+  "name": "Dielectric mirror",
+  "incident": "air",
+  "substrate": "silica",
+  "layers": [
+    {
+      "material": "tantala",
+      "thicknessNm": 126.8941092510576
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 183.49497345242403
+    },
+    {
+      "material": "tantala",
+      "thicknessNm": 126.8941092510576
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 183.49497345242403
+    },
+    {
+      "material": "tantala",
+      "thicknessNm": 126.8941092510576
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 183.49497345242403
+    },
+    {
+      "material": "tantala",
+      "thicknessNm": 126.8941092510576
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 183.49497345242403
+    },
+    {
+      "material": "tantala",
+      "thicknessNm": 126.8941092510576
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 183.49497345242403
+    },
+    {
+      "material": "tantala",
+      "thicknessNm": 126.8941092510576
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 183.49497345242403
+    },
+    {
+      "material": "tantala",
+      "thicknessNm": 126.8941092510576
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 183.49497345242403
+    },
+    {
+      "material": "tantala",
+      "thicknessNm": 126.8941092510576
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 183.49497345242403
+    },
+    {
+      "material": "tantala",
+      "thicknessNm": 126.8941092510576
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 183.49497345242403
+    }
+  ],
+  "sweep": {
+    "startNm": 820,
+    "stopNm": 1308,
+    "points": 489,
+    "angleDeg": 0,
+    "polarization": "mean"
+  },
+  "goals": [
+    {
+      "quantity": "R",
+      "relation": "min",
+      "target": 0.99,
+      "startNm": 1000,
+      "stopNm": 1128,
+      "angleDeg": 0,
+      "polarization": "mean",
+      "points": 33,
+      "weight": 1
+    },
+    {
+      "quantity": "R",
+      "relation": "min",
+      "target": 0.985,
+      "startNm": 1000,
+      "stopNm": 1128,
+      "angleDeg": 20,
+      "polarization": "p",
+      "points": 33,
+      "weight": 1
+    }
+  ],
+  "variables": [
+    {
+      "layers": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17
+      ],
+      "minNm": 85,
+      "maxNm": 175
+    },
+    {
+      "layers": [
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        18
+      ],
+      "minNm": 125,
+      "maxNm": 235
+    }
+  ],
+  "materials": []
+}

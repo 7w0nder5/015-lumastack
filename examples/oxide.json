@@ -1,0 +1,30 @@
+{
+  "format": "lumastack.project.v1",
+  "name": "Oxide metrology",
+  "incident": "air",
+  "substrate": "silicon",
+  "layers": [
+    {
+      "material": "silica",
+      "thicknessNm": 85
+    }
+  ],
+  "sweep": {
+    "startNm": 400,
+    "stopNm": 900,
+    "points": 501,
+    "angleDeg": 65,
+    "polarization": "mean"
+  },
+  "goals": [],
+  "variables": [
+    {
+      "layers": [
+        1
+      ],
+      "minNm": 0.1,
+      "maxNm": 340
+    }
+  ],
+  "materials": []
+}

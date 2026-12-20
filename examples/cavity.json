@@ -1,0 +1,152 @@
+{
+  "format": "lumastack.project.v1",
+  "name": "Telecom filter",
+  "incident": "air",
+  "substrate": "silica",
+  "layers": [
+    {
+      "material": "nitride",
+      "thicknessNm": 194.11107263375192
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 268.3474107874595
+    },
+    {
+      "material": "nitride",
+      "thicknessNm": 194.11107263375192
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 268.3474107874595
+    },
+    {
+      "material": "nitride",
+      "thicknessNm": 194.11107263375192
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 268.3474107874595
+    },
+    {
+      "material": "nitride",
+      "thicknessNm": 194.11107263375192
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 268.3474107874595
+    },
+    {
+      "material": "nitride",
+      "thicknessNm": 194.11107263375192
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 268.3474107874595
+    },
+    {
+      "material": "nitride",
+      "thicknessNm": 194.11107263375192
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 536.694821574919
+    },
+    {
+      "material": "nitride",
+      "thicknessNm": 194.11107263375192
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 268.3474107874595
+    },
+    {
+      "material": "nitride",
+      "thicknessNm": 194.11107263375192
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 268.3474107874595
+    },
+    {
+      "material": "nitride",
+      "thicknessNm": 194.11107263375192
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 268.3474107874595
+    },
+    {
+      "material": "nitride",
+      "thicknessNm": 194.11107263375192
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 268.3474107874595
+    },
+    {
+      "material": "nitride",
+      "thicknessNm": 194.11107263375192
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 268.3474107874595
+    },
+    {
+      "material": "nitride",
+      "thicknessNm": 194.11107263375192
+    }
+  ],
+  "sweep": {
+    "startNm": 1470,
+    "stopNm": 1630,
+    "points": 641,
+    "angleDeg": 0,
+    "polarization": "mean"
+  },
+  "goals": [
+    {
+      "quantity": "T",
+      "relation": "min",
+      "target": 0.88,
+      "startNm": 1549,
+      "stopNm": 1551,
+      "angleDeg": 0,
+      "polarization": "mean",
+      "points": 9,
+      "weight": 1
+    },
+    {
+      "quantity": "T",
+      "relation": "max",
+      "target": 0.08,
+      "startNm": 1480,
+      "stopNm": 1535,
+      "angleDeg": 0,
+      "polarization": "mean",
+      "points": 21,
+      "weight": 1
+    },
+    {
+      "quantity": "T",
+      "relation": "max",
+      "target": 0.08,
+      "startNm": 1565,
+      "stopNm": 1620,
+      "angleDeg": 0,
+      "polarization": "mean",
+      "points": 21,
+      "weight": 1
+    }
+  ],
+  "variables": [
+    {
+      "layers": [
+        12
+      ],
+      "minNm": 480,
+      "maxNm": 590
+    }
+  ],
+  "materials": []
+}

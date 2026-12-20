@@ -1,0 +1,33 @@
+name: LumaStack checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            node: 22
+          - os: windows-latest
+            node: 24
+          - os: macos-latest
+            node: 24
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node tools/study.mjs
+      - run: node tools/materials.mjs
+      - run: node tools/build.mjs
+      - run: git diff --exit-code -- docs/index.html docs/materials.md examples src/study.mjs
+      - run: node --test
+      - run: node validation/stress.mjs --batches 6
+      - if: runner.os == 'Linux'
+        run: python3 tools/package.py out

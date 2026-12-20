@@ -1,0 +1,75 @@
+{
+  "format": "lumastack.project.v1",
+  "name": "Silicon AR coating",
+  "incident": "air",
+  "substrate": "silicon",
+  "layers": [
+    {
+      "material": "fluoride",
+      "thicknessNm": 105
+    },
+    {
+      "material": "titania",
+      "thicknessNm": 60
+    }
+  ],
+  "sweep": {
+    "startNm": 400,
+    "stopNm": 1000,
+    "points": 301,
+    "angleDeg": 0,
+    "polarization": "mean"
+  },
+  "goals": [
+    {
+      "quantity": "R",
+      "relation": "max",
+      "target": 0.025,
+      "startNm": 450,
+      "stopNm": 850,
+      "angleDeg": 0,
+      "polarization": "mean",
+      "points": 41,
+      "weight": 1
+    },
+    {
+      "quantity": "R",
+      "relation": "max",
+      "target": 0.045,
+      "startNm": 450,
+      "stopNm": 850,
+      "angleDeg": 45,
+      "polarization": "s",
+      "points": 41,
+      "weight": 1
+    },
+    {
+      "quantity": "R",
+      "relation": "max",
+      "target": 0.045,
+      "startNm": 450,
+      "stopNm": 850,
+      "angleDeg": 45,
+      "polarization": "p",
+      "points": 41,
+      "weight": 1
+    }
+  ],
+  "variables": [
+    {
+      "layers": [
+        1
+      ],
+      "minNm": 30,
+      "maxNm": 185
+    },
+    {
+      "layers": [
+        2
+      ],
+      "minNm": 18,
+      "maxNm": 130
+    }
+  ],
+  "materials": []
+}

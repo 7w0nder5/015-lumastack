@@ -1,0 +1,120 @@
+{
+  "source": "https://raw.githubusercontent.com/FAIRmat-NFDI/pynxtools-ellips/96a451665f9415317a69d3028ff15e4f47dce4e7/examples/test-data.dat",
+  "sha256": "00dab38092159f7c4fcbe137972f79ae578fbf3725557fcaa51b3f1e109fc43e",
+  "headerNominalNm": 2,
+  "deltaSign": -1,
+  "observations": 3264,
+  "runs": [
+    {
+      "film": "silica",
+      "substrate": "silicon",
+      "minNm": 400,
+      "maxNm": 900,
+      "heldAngleDeg": 70,
+      "fitCount": 2004,
+      "checkCount": 1002,
+      "thicknessNm": 2.111578585132896,
+      "scipyNm": 2.11157859191742,
+      "weightMode": "relative",
+      "weightedSumPerDof": 6.101586669234794,
+      "checkRmsDeg": {
+        "psiDeg": 0.03424031702993266,
+        "deltaDeg": 0.15877209625918676
+      }
+    },
+    {
+      "film": "silica",
+      "substrate": "silicon",
+      "minNm": 400,
+      "maxNm": 900,
+      "heldAngleDeg": 50,
+      "fitCount": 2004,
+      "checkCount": 1002,
+      "thicknessNm": 2.1330982591741128,
+      "scipyNm": 2.1330982601716966,
+      "weightMode": "relative",
+      "weightedSumPerDof": 7.543161260124608,
+      "checkRmsDeg": {
+        "psiDeg": 0.017943673952383568,
+        "deltaDeg": 0.041532355358329824
+      }
+    },
+    {
+      "film": "silica",
+      "substrate": "silicon",
+      "minNm": 400,
+      "maxNm": 900,
+      "heldAngleDeg": 60,
+      "fitCount": 2004,
+      "checkCount": 1002,
+      "thicknessNm": 2.1314209562302233,
+      "scipyNm": 2.1314209621637863,
+      "weightMode": "relative",
+      "weightedSumPerDof": 7.540179556211297,
+      "checkRmsDeg": {
+        "psiDeg": 0.023469330904118808,
+        "deltaDeg": 0.06259082715359526
+      }
+    },
+    {
+      "film": "silica",
+      "substrate": "silicon",
+      "minNm": 400,
+      "maxNm": 800,
+      "heldAngleDeg": 70,
+      "fitCount": 1604,
+      "checkCount": 802,
+      "thicknessNm": 2.1148423296820145,
+      "scipyNm": 2.1148423283990705,
+      "weightMode": "relative",
+      "weightedSumPerDof": 7.068594990227874,
+      "checkRmsDeg": {
+        "psiDeg": 0.036396480423094756,
+        "deltaDeg": 0.16712313202539786
+      }
+    },
+    {
+      "film": "silica",
+      "substrate": "siliconAspnes",
+      "minNm": 400,
+      "maxNm": 800,
+      "heldAngleDeg": 70,
+      "fitCount": 1604,
+      "checkCount": 802,
+      "thicknessNm": 1.9748715125558833,
+      "scipyNm": 1.974871489453871,
+      "weightMode": "relative",
+      "weightedSumPerDof": 54.127212188721614,
+      "checkRmsDeg": {
+        "psiDeg": 0.09703214729162692,
+        "deltaDeg": 0.29405574823588665
+      }
+    },
+    {
+      "film": "silicaFilm",
+      "substrate": "silicon",
+      "minNm": 400,
+      "maxNm": 900,
+      "heldAngleDeg": 70,
+      "fitCount": 2004,
+      "checkCount": 1002,
+      "thicknessNm": 2.0725474519202995,
+      "scipyNm": 2.072547453697843,
+      "weightMode": "relative",
+      "weightedSumPerDof": 6.034917155335693,
+      "checkRmsDeg": {
+        "psiDeg": 0.03449838249411577,
+        "deltaDeg": 0.1560806097585035
+      }
+    }
+  ],
+  "maxDifference": {
+    "thicknessNm": 2.310201230315556e-08,
+    "fitCount": 0,
+    "checkCount": 0,
+    "weightedSum": 8.258211892098188e-10,
+    "psiDeg": 2.842170943040401e-14,
+    "deltaDeg": 2.842170943040401e-14,
+    "holdoutRmsDeg": 1.59226971607751e-08
+  }
+}
