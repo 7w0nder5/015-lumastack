@@ -2,7 +2,7 @@
 
 LumaStack 015 在浏览器内计算相干薄膜的光谱、场分布和膜厚。默认打开 1064 nm 介质反射镜。源码版入口是 `docs/index.html`，离线包入口是 `LumaStack.html`。顶栏的 **EN** 切换到英文，**?** 显示操作提示。
 
-## 从三个工程问题入手
+## 从四个工程问题入手
 
 ### 5 nm 网格漏掉了什么
 
@@ -12,6 +12,14 @@ LumaStack 015 在浏览器内计算相干薄膜的光谱、场分布和膜厚。
 4. 在整体偏差为零时按 **查看此处场分布**。软件使用当前目标的角度和偏振创建单点扫描。查看每层吸收和局部灵敏度，按 **撤销** 返回原扫描。
 5. 要从头设计，选 **可见光短波通**，进入 **优化**，保留 5 个起点、50 次迭代、0.1 个百分点裕量。把追加轮数上限设为 0，可复现原始网格方案。改为 4 并重新优化，再试共模偏差 1%。按 **应用新膜厚** 后才更新当前工程。
 6. 到 **公差** 比较采样密度。共模和逐层偏差是相对标准差，输入 0.4 和 1.2 分别对应 0.4% 和 1.2%。每次抽取一整套厚度，所有角度和波长共享该次抽样。报告中的漏检次数是原网格通过而加密网格失败的样本数。
+
+### 放开全部膜厚，能否改善工艺容差
+
+1. 选择 **案例 · 设计裕量**。四种设计使用同一组 12 层材料、初始厚度和验收标准。**4 层可调** 只调第 1、2、11、12 层，**12 层可调** 放开全部膜厚。**统一** 要求两个波段各留 0.1 个百分点，**分项** 要求通带和阻带分别留 10 和 1 个百分点。
+2. 切换设计查看达标率。两行数据分别代表共模与逐层标准差为 0.4% 与 1.2%、0.8% 与 2.4% 的独立模拟。表中三种失败类别互斥，分为仅通带、仅阻带和两个波段均失败。下方复查使用当前膜系重新计算，自行调整的偏差和细分数只影响复查。
+3. 选择 **4 层可调 · 分项** 检查标称阻带。再切到 **12 层可调 · 分项**。点 **载入此方案的优化起点**，载入初始膜厚、变量、搜索选项，按 **开始优化**。查看每个波段的最差裕量。即使加密复查通过，仍要检查期望的额外裕量是否足够。
+4. 自己的工程也能使用 **优化 → 额外裕量 → 逐项设置**。输入单位为百分点。上下限目标分别设置，匹配目标无需填写。保存工程只保存验收指标，报告保留本次的搜索裕量。
+5. 命令行使用 `examples/edge-all.json` 和 `examples/guardbands.json` 从头运行，或载入 `examples/edge-guarded.json` 直接复查。参数 `goalReserves` 按工程的 `goals` 顺序给出每项的功率比裕量，例如 `[0.1,0.01]`。该字段与 `reserve` 互斥。每项范围为 0–0.25，收紧后的界限必须在 0–1，匹配项填 0。
 
 ### 同一个氧化层为什么能拟合出两种厚度
 
@@ -135,6 +143,8 @@ node cli.mjs field-csv examples/cavity.json 1550 161 > field.csv
 node cli.mjs design examples/edge.json examples/drift.json > design.json
 node cli.mjs optimized examples/edge.json examples/drift.json > optimized.json
 node cli.mjs check optimized.json 32
+node cli.mjs optimized examples/edge-all.json examples/guardbands.json > guarded.json
+node cli.mjs check guarded.json 32
 node cli.mjs review-csv optimized.json 32 0 > review.csv
 node cli.mjs process examples/edge-drift.json examples/process-fine.json > process-report.json
 node cli.mjs calibrate examples/counts.csv > quality.json

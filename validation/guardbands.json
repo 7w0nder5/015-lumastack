@@ -1,0 +1,286 @@
+{
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "rng": "NumPy PCG64",
+  "subdivisions": 32,
+  "samples": 1666,
+  "designs": {
+    "outer": {
+      "project": "edge",
+      "search": "drift",
+      "variables": 4,
+      "valuesNm": [
+        85.51051963336799,
+        102.68468593354802,
+        94.94872810741214,
+        102.04315356489803
+      ],
+      "goalReserves": [
+        0.001,
+        0.001
+      ],
+      "evaluations": 238,
+      "rounds": 2,
+      "passMinT": 0.80327922497788,
+      "stopMaxT": 0.022943232724694788,
+      "nominalMargin": 0.003279224977879913,
+      "limitingNm": 445.625,
+      "driftPasses": 41,
+      "worstDriftMargin": 0.000999999999996115
+    },
+    "outerWide": {
+      "project": "edge",
+      "search": "guardbands",
+      "variables": 4,
+      "valuesNm": [
+        8,
+        200,
+        84.71383014789612,
+        152.26897676764807
+      ],
+      "goalReserves": [
+        0.1,
+        0.01
+      ],
+      "evaluations": 345,
+      "rounds": 4,
+      "passMinT": 0.8824805424952307,
+      "stopMaxT": 0.043698637535841044,
+      "nominalMargin": -0.013698637535841045,
+      "limitingNm": 780.0,
+      "driftPasses": 0,
+      "worstDriftMargin": -0.02083565270360658
+    },
+    "all": {
+      "project": "edge-all",
+      "search": "drift",
+      "variables": 12,
+      "valuesNm": [
+        77.12793013183553,
+        124.82801475608537,
+        73.68343518675758,
+        121.63295265112471,
+        74.85186163937172,
+        120.35394642078379,
+        66.81206889066117,
+        117.82478449355568,
+        75.03166679526299,
+        125.47596293954334,
+        80.04732700397636,
+        158.9696479310138
+      ],
+      "goalReserves": [
+        0.001,
+        0.001
+      ],
+      "evaluations": 272,
+      "rounds": 3,
+      "passMinT": 0.8013362857997686,
+      "stopMaxT": 0.023779935662893013,
+      "nominalMargin": 0.0013362857997685218,
+      "limitingNm": 511.875,
+      "driftPasses": 41,
+      "worstDriftMargin": 0.0009840258556607084
+    },
+    "allWide": {
+      "project": "edge-all",
+      "search": "guardbands",
+      "variables": 12,
+      "valuesNm": [
+        85.92701625279952,
+        115.41419444985037,
+        76.11084908139041,
+        121.80643398130152,
+        69.8904237954324,
+        123.24351571606726,
+        73.05158901959757,
+        118.40423673140506,
+        77.30245172189889,
+        119.61901152993676,
+        86.89714258918075,
+        117.72229157857174
+      ],
+      "goalReserves": [
+        0.1,
+        0.01
+      ],
+      "evaluations": 306,
+      "rounds": 2,
+      "passMinT": 0.9006169851282346,
+      "stopMaxT": 0.019760962309647842,
+      "nominalMargin": 0.010239037690352157,
+      "limitingNm": 780.0,
+      "driftPasses": 41,
+      "worstDriftMargin": 0.0064202599697805104
+    }
+  },
+  "maxDifference": {
+    "nominalOriginalGrid": 4.551914400963142e-15,
+    "driftMargin": 9.992007221626409e-16,
+    "denseNominal": 5.218048215738236e-15
+  },
+  "nominalProcess": {
+    "seed": 150877,
+    "drawsPerDesign": 65536,
+    "sharedSigma": 0.004,
+    "perLayerSigma": 0.012,
+    "designs": {
+      "outer": {
+        "passed": 18318,
+        "coarsePassed": 20287,
+        "missedFailures": 1969,
+        "passBandOnlyFailures": 45916,
+        "stopBandOnlyFailures": 602,
+        "bothBandFailures": 700,
+        "interval95": [
+          0.27608775215104586,
+          0.2829590908572921
+        ],
+        "marginQuantiles": [
+          -0.05898598333646342,
+          -0.010803626956303158,
+          0.008414908288583921
+        ]
+      },
+      "outerWide": {
+        "passed": 0,
+        "coarsePassed": 0,
+        "missedFailures": 0,
+        "passBandOnlyFailures": 0,
+        "stopBandOnlyFailures": 65451,
+        "bothBandFailures": 85,
+        "interval95": [
+          0.0,
+          5.8612574202025656e-05
+        ],
+        "marginQuantiles": [
+          -0.023277749339779896,
+          -0.01571602645492138,
+          -0.012898565576814288
+        ]
+      },
+      "all": {
+        "passed": 7062,
+        "coarsePassed": 7961,
+        "missedFailures": 899,
+        "passBandOnlyFailures": 57225,
+        "stopBandOnlyFailures": 181,
+        "bothBandFailures": 1068,
+        "interval95": [
+          0.1054065566386513,
+          0.11015456075735815
+        ],
+        "marginQuantiles": [
+          -0.07253744618952049,
+          -0.021252026975813576,
+          0.005928286720155605
+        ]
+      },
+      "allWide": {
+        "passed": 65498,
+        "coarsePassed": 65498,
+        "missedFailures": 0,
+        "passBandOnlyFailures": 30,
+        "stopBandOnlyFailures": 7,
+        "bothBandFailures": 1,
+        "interval95": [
+          0.9992042852360171,
+          0.9995775021921557
+        ],
+        "marginQuantiles": [
+          0.005197548019897812,
+          0.009173316611864069,
+          0.010626684985716981
+        ]
+      }
+    },
+    "outerToAllWide": {
+      "both": 18317,
+      "gained": 47181,
+      "lost": 1,
+      "neither": 37
+    }
+  },
+  "doubleSpread": {
+    "seed": 150878,
+    "drawsPerDesign": 32768,
+    "sharedSigma": 0.008,
+    "perLayerSigma": 0.024,
+    "designs": {
+      "outer": {
+        "passed": 5195,
+        "coarsePassed": 5527,
+        "missedFailures": 332,
+        "passBandOnlyFailures": 21955,
+        "stopBandOnlyFailures": 1360,
+        "bothBandFailures": 4258,
+        "interval95": [
+          0.15462422378906113,
+          0.16253346391307874
+        ],
+        "marginQuantiles": [
+          -0.13089738791862937,
+          -0.03185139959566624,
+          0.007847409837826088
+        ]
+      },
+      "outerWide": {
+        "passed": 0,
+        "coarsePassed": 0,
+        "missedFailures": 0,
+        "passBandOnlyFailures": 0,
+        "stopBandOnlyFailures": 30205,
+        "bothBandFailures": 2563,
+        "interval95": [
+          0.0,
+          0.00011721827793903778
+        ],
+        "marginQuantiles": [
+          -0.044533348208436296,
+          -0.019308396476924637,
+          -0.013154391553734593
+        ]
+      },
+      "all": {
+        "passed": 2156,
+        "coarsePassed": 2300,
+        "missedFailures": 144,
+        "passBandOnlyFailures": 25461,
+        "stopBandOnlyFailures": 514,
+        "bothBandFailures": 4637,
+        "interval95": [
+          0.06316209349037218,
+          0.06853149669874627
+        ],
+        "marginQuantiles": [
+          -0.15099510384899315,
+          -0.047261482846770564,
+          0.005698107002926565
+        ]
+      },
+      "allWide": {
+        "passed": 28430,
+        "coarsePassed": 28498,
+        "missedFailures": 68,
+        "passBandOnlyFailures": 2258,
+        "stopBandOnlyFailures": 1590,
+        "bothBandFailures": 490,
+        "interval95": [
+          0.8639021212037553,
+          0.8712411886487804
+        ],
+        "marginQuantiles": [
+          -0.03380472317225422,
+          0.006969987394891002,
+          0.010423075544883609
+        ]
+      }
+    },
+    "outerToAllWide": {
+      "both": 4922,
+      "gained": 23508,
+      "lost": 273,
+      "neither": 4065
+    }
+  }
+}

@@ -75,11 +75,20 @@ export function variableTable(state,values,errors) {
 }
 export function designLab(state) {
   const {model,project}=state
+  const preset=state.searchSettings
+  const perGoal=preset?.goalReserves
+  const individual=project.goals.map((g,i)=>g.relation==='match'?'':field('extra'+i,
+    '#'+(i+1)+' · '+g.quantity+' '+ops[g.relation]+' '+fmt(g.target*100)+'% · pp',
+    perGoal?perGoal[i]*100:Math.min(.1,100*(g.relation==='min'?1-g.target:g.target)))).join('')
   html('surface',targetList(state)+panel(tr('多目标厚度优化','Thickness optimization'),
-    variables(state)+'<div id="designInputs">'+row(field('starts',tr('起点数','Starts'),5,1)+field('iterations',tr('迭代上限','Iterations'),50,1)+
-      field('reserve',tr('额外裕量 · pp','Reserve · pp'),.1)+
-      field('refinements',tr('追加轮数上限','Refinements'),4,1)+
-      field('drift',tr('共模偏差 ±%','Shared drift ±%'),0)+
+    variables(state)+'<div id="designInputs">'+row(field('starts',tr('起点数','Starts'),preset?.starts??5,1)+
+      field('iterations',tr('迭代上限','Iterations'),preset?.iterations??50,1)+
+      field('refinements',tr('追加轮数上限','Refinements'),preset?.refinements??4,1)+
+      field('drift',tr('共模偏差 ±%','Shared drift ±%'),100*(preset?.driftFraction??0)))+
+      row(select('reserveMode',tr('额外裕量','Design reserve'),
+        [['uniform',tr('统一设置','Uniform')],['individual',tr('逐项设置','Per target')]],perGoal?'individual':'uniform')+
+      '<div id="commonReserve">'+field('reserve',tr('裕量 · pp','Reserve · pp'),100*(preset?.reserve??.001))+'</div>'+
+      '<div id="targetReserves" class="row" hidden>'+(individual||note(tr('匹配项不使用裕量。','Matches use no reserve.')))+'</div>'+
       button('designRun',tr('开始优化','Optimize'),'primary'))+'</div>'+
     progress()+'<div id="designResult" hidden><div id="designMetrics"></div><div id="designValues"></div>'+
       '<div id="designKey"></div>'+canvas('proposal',tr('优化前后','Design comparison'))+feedback(state)+
@@ -117,14 +126,32 @@ export function designLab(state) {
       dense.count+tr(' 个点。',' points.'))+
       table([tr('整体偏差','Drift'),tr('最小裕量 pp','Min margin pp'),tr('限制位置','Limiting point'),tr('结果','Result')],
         scenarios.map(s=>[pct(s.offset,3),margin(s),where(s),outcome(s)]))+
+      (project.goals.some(g=>g.relation!=='match')?
+        '<h3>'+tr('各偏差下的最小裕量','Smallest margins across the tested offsets')+'</h3>'+
+        table([tr('目标','Target'),tr('期望 pp','Requested pp'),tr('实际 pp','Achieved pp'),tr('裕量检查','Reserve check')],
+          project.goals.flatMap((g,i)=>{
+            if (g.relation==='match') return []
+            const value=Math.min(...scenarios.map(s=>s.goals[i].worst.margin))
+            const extra=result.goalReserves[i]
+            return [['#'+(i+1)+' '+g.quantity,pp(extra),pp(value),
+              value>=extra-1e-12?tr('达到','Met'):tr('不足','Short')]]
+          })):'')+
       (rounds.length>1?table([tr('轮次','Round'),tr('目标采样','Samples'),tr('最小裕量 pp','Min margin pp'),tr('新增波长 nm','Added nm')],
         rounds.map(r=>[r.round+1,r.samples,margin(r),r.added.map(v=>fmt(v.wavelengthNm,7)).join(', ')||'—'])):''))
     draw()
   }
   el('designInputs').oninput=clear
+  function reserveMode() {
+    el('commonReserve').hidden=str('reserveMode')==='individual'
+    el('targetReserves').hidden=!el('commonReserve').hidden
+  }
+  change('reserveMode',reserveMode)
+  reserveMode()
   click('designRun',()=>{
     clear()
-    return jobs.run('design',project,[{starts:num('starts'),iterations:num('iterations'),reserve:num('reserve')/100,
+    const extra=str('reserveMode')==='individual'?
+      {goalReserves:project.goals.map((g,i)=>g.relation==='match'?0:num('extra'+i)/100)}:{reserve:num('reserve')/100}
+    return jobs.run('design',project,[{starts:num('starts'),iterations:num('iterations'),...extra,
       refinements:num('refinements'),driftFraction:num('drift')/100}],complete)
   })
   click('designApply',()=>state.commit(result.project,{tab:'spectra',trace:'power'}))

@@ -28,6 +28,8 @@ jobs:
       - run: node tools/build.mjs
       - run: git diff --exit-code -- docs/index.html docs/materials.md examples src/study.mjs
       - run: node --test
-      - run: node validation/stress.mjs --batches 6
+      - run: mkdir verification
+      - run: node validation/stress.mjs --batches 6 verification
+      - run: node validation/check-stress.mjs verification
       - if: runner.os == 'Linux'
         run: python3 tools/package.py out

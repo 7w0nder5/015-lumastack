@@ -1,0 +1,174 @@
+{
+  "format": "lumastack.project.v1",
+  "name": "Short-pass edge · all layers",
+  "incident": "air",
+  "substrate": "glass",
+  "layers": [
+    {
+      "material": "titania",
+      "thicknessNm": 75.13694624305509
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 121.987404115489
+    },
+    {
+      "material": "titania",
+      "thicknessNm": 75.13694624305509
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 121.987404115489
+    },
+    {
+      "material": "titania",
+      "thicknessNm": 75.13694624305509
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 121.987404115489
+    },
+    {
+      "material": "titania",
+      "thicknessNm": 75.13694624305509
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 121.987404115489
+    },
+    {
+      "material": "titania",
+      "thicknessNm": 75.13694624305509
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 121.987404115489
+    },
+    {
+      "material": "titania",
+      "thicknessNm": 75.13694624305509
+    },
+    {
+      "material": "silica",
+      "thicknessNm": 121.987404115489
+    }
+  ],
+  "sweep": {
+    "startNm": 390,
+    "stopNm": 940,
+    "points": 551,
+    "angleDeg": 0,
+    "polarization": "mean"
+  },
+  "goals": [
+    {
+      "quantity": "T",
+      "relation": "min",
+      "target": 0.8,
+      "startNm": 430,
+      "stopNm": 560,
+      "angleDeg": 0,
+      "polarization": "mean",
+      "points": 27,
+      "weight": 1
+    },
+    {
+      "quantity": "T",
+      "relation": "max",
+      "target": 0.03,
+      "startNm": 650,
+      "stopNm": 780,
+      "angleDeg": 0,
+      "polarization": "mean",
+      "points": 27,
+      "weight": 1
+    }
+  ],
+  "variables": [
+    {
+      "layers": [
+        1
+      ],
+      "minNm": 8,
+      "maxNm": 130
+    },
+    {
+      "layers": [
+        2
+      ],
+      "minNm": 8,
+      "maxNm": 200
+    },
+    {
+      "layers": [
+        3
+      ],
+      "minNm": 8,
+      "maxNm": 130
+    },
+    {
+      "layers": [
+        4
+      ],
+      "minNm": 8,
+      "maxNm": 200
+    },
+    {
+      "layers": [
+        5
+      ],
+      "minNm": 8,
+      "maxNm": 130
+    },
+    {
+      "layers": [
+        6
+      ],
+      "minNm": 8,
+      "maxNm": 200
+    },
+    {
+      "layers": [
+        7
+      ],
+      "minNm": 8,
+      "maxNm": 130
+    },
+    {
+      "layers": [
+        8
+      ],
+      "minNm": 8,
+      "maxNm": 200
+    },
+    {
+      "layers": [
+        9
+      ],
+      "minNm": 8,
+      "maxNm": 130
+    },
+    {
+      "layers": [
+        10
+      ],
+      "minNm": 8,
+      "maxNm": 200
+    },
+    {
+      "layers": [
+        11
+      ],
+      "minNm": 8,
+      "maxNm": 130
+    },
+    {
+      "layers": [
+        12
+      ],
+      "minNm": 8,
+      "maxNm": 200
+    }
+  ],
+  "materials": []
+}

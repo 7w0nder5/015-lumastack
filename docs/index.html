@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-0//zn22sO34hrxj8tBpEp77O1ICApDZY6xnHXyS+FK8='; worker-src blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-72puNvx2UcoUISm1poJ5Hc7XlLx0RkhbgBfsWlhjGgc='; worker-src blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>LumaStack · 015</title>
 <style>:root{font-family:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;color:#18343a;background:#f2f5f4;font-size:14px;--teal:#057c73;--deep:#0b363e;--muted:#587076;--edge:#dce5e2;--coral:#bb4c28;--paper:#fff;--soft:#ecf6f2}
 *{box-sizing:border-box}
@@ -89,6 +89,12 @@ label input[type=file]{width:100%}
 .study{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:17px}
 .study button{color:#406262;background:#f6f9f9}
 .study button[aria-pressed=true]{color:#066960;border-color:#87bdb3;background:#def3eb}
+.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:15px 0}
+.choices button{display:flex;flex-flow:column;align-items:flex-start;gap:5px;padding:14px;white-space:normal;text-align:left;background:#f5f9f8}
+.choices button[aria-pressed=true]{background:#123b42;color:#fff;border-color:#123b42}
+.choices button strong{font-size:clamp(19px,1.7vw,25px);letter-spacing:-.04em}
+.choices button small{font-size:11px;color:#53696e}
+.choices button[aria-pressed=true] small{color:#89e0cc}
 #reviewNm{min-width:90px;font-size:12px;text-align:right}
 #reviewKey{margin:10px 0}
 #reviewControls .row label:first-child{flex:1 1 220px}
@@ -111,6 +117,8 @@ label input[type=file]{width:100%}
 #compareDetails label{flex:1 1 120px}
 .controls select,.heading select,.heading button{min-height:33px;padding-block:5px}
 .controls .row{margin:0}
+#targetReserves{margin:0;max-width:100%}
+#targetReserves label{min-width:105px}
 .metrics{display:flex;flex-wrap:wrap;gap:1px;border-radius:11px;background:#e1eae7;overflow:hidden;margin:10px 0 18px;border:1px solid #e4ecea}
 .metric{flex:1 0 128px;background:#f6f9f8;display:flex;flex-direction:column;padding:13px 17px;gap:5px;min-width:0}
 .metric span{font-size:12px;color:var(--muted);font-weight:500}
@@ -167,6 +175,7 @@ dialog input{width:100%}
 .material-info .note{margin-top:2px}
 footer{padding-block:27px;color:#627978;font-size:11.5px}
 @media(max-width:1180px){
+.choices{grid-template-columns:repeat(2,minmax(0,1fr))}
 .top,main,footer{padding-inline:20px}
 .layout{gap:14px;grid-template-columns:290px minmax(0,1fr)}
 .card{padding:17px}
@@ -220,6 +229,7 @@ button.goal{grid-template-columns:1fr 1fr}
 footer span:last-child{display:none}
 }
 @media(max-width:510px){
+.choices button{padding:10px 8px;font-size:12px}
 .top{position:relative}
 .top-actions{grid-template-columns:minmax(0,1fr) auto auto}
 #language,#help{position:absolute;top:13px}
@@ -1035,6 +1045,13 @@ function mirrors(map,high,low,pairs,centerNm,cavity=false) {
   return [...layers,{...a},quarterWave(map,low,centerNm,2),{...a},...layers.slice().reverse().map(x=>({...x}))]
 }
 
+function allLayersEdge() {
+  const p=example('edge')
+  p.name='Short-pass edge · all layers'
+  p.variables=p.layers.map((layer,i)=>variable([i+1],8,layer.material==='titania'?130:200))
+  compile(p)
+  return p
+}
 const presets=[
   {id:'arc',zh:'硅片减反射膜',en:'Silicon AR coating',marker:550},
   {id:'mirror',zh:'激光介质反射镜',en:'Dielectric mirror',marker:1064},
@@ -1097,7 +1114,7 @@ function example(id) {
   }
 }
 
-return {film,variable,band,quarterWave,mirrors,presets,example}
+return {film,variable,band,quarterWave,mirrors,allLayersEdge,presets,example}
 })()
 
 const module7=(()=>{
@@ -1278,8 +1295,9 @@ function linearizeGoals(model,samples,d,derivatives=true,reserve=0) {
     const value=r[quantity]
     const diff=value-target
     const margin=relation==='match'?null:relation==='min'?diff:-diff
-    const active=margin===null||margin<reserve
-    const shift=relation==='match'?0:relation==='min'?-reserve:reserve
+    const extra=Array.isArray(reserve)?reserve[index]:reserve
+    const active=margin===null||margin<extra
+    const shift=relation==='match'?0:relation==='min'?-extra:extra
     const residual=active?(diff+shift)*factor:0
     const row={targetIndex:index+1,wavelengthNm:nm,value,margin,residual}
     if (derivatives) row.jacobian=vars.map(({layers})=>active ?
@@ -1368,7 +1386,7 @@ function driftObjective(model,samples,d,offsets,reserve) {
     }))
   })
 }
-function exchange(grid,scenarios,reserve) {
+function exchange(grid,scenarios,goalReserves) {
   // Insert the limiting point of each target for each process setting.
   // The next search keeps every original wavelength with its original goal.
   const additions=[]
@@ -1376,7 +1394,7 @@ function exchange(grid,scenarios,reserve) {
     const updated=new Set(points)
     for (const scenario of scenarios) {
       const worst=scenario.goals[i].worst
-      if (!worst || worst.margin>=reserve-1e-12) continue
+      if (!worst || worst.margin>=goalReserves[i]-1e-12) continue
       const nm=worst.wavelengthNm
       if ([...updated].some(v=>Math.abs(v-nm)<=Math.max(v,nm)*1e-13)) continue
       updated.add(nm)
@@ -1386,9 +1404,26 @@ function exchange(grid,scenarios,reserve) {
   })
   return {additions,next}
 }
+function reserves(goals,options) {
+  if (!Object.hasOwn(options,'goalReserves')) {
+    const reserve=between(options.reserve??0,0,.25,'Design reserve')
+    return {reserve,goalReserves:goals.map(g=>g.relation==='match'?0:reserve)}
+  }
+  guard(!Object.hasOwn(options,'reserve'),'Use either reserve or goalReserves')
+  const entries=options.goalReserves
+  guard(Array.isArray(entries) && entries.length===goals.length,'Expected one reserve per target')
+  const goalReserves=goals.map(({relation,target},i)=>{
+    const value=between(entries[i],0,.25,'Reserve #'+(i+1))
+    if (relation==='match') guard(value===0,'A match needs zero reserve')
+    if (relation==='max') guard(value<=target,'Reserved maximum below zero')
+    if (relation==='min') guard(target+value<=1,'Reserved minimum above one')
+    return value
+  })
+  return {reserve:null,goalReserves}
+}
 function *designSteps(model,options={}) {
-  exact(options,[],'Search options',['starts','iterations','reserve','refinements','driftFraction'])
-  const reserve=between(options.reserve??0,0,.25,'Design reserve')
+  exact(options,[],'Search options',['starts','iterations','reserve','goalReserves','refinements','driftFraction'])
+  const {reserve,goalReserves}=reserves(model.project.goals,options)
   const refinements=integer(options.refinements??0,0,8,'Refinement rounds')
   const driftFraction=between(options.driftFraction??0,0,.25,'Shared thickness drift')
   const starts=integer(options.starts??4,1,32,'Starts')
@@ -1405,7 +1440,7 @@ function *designSteps(model,options={}) {
     const searchStarts=round?1:starts
     work+=offsets.length*(samples.length*searchStarts*(iterations+1)+dense.count)
     budget(model,work,1)
-    const evaluate=v=>driftObjective(model,samples,thicknessVector(project,v),offsets,reserve)
+    const evaluate=v=>driftObjective(model,samples,thicknessVector(project,v),offsets,goalReserves)
     const search=minimize(evaluate,project.variables,x,{starts:searchStarts,iterations})
     let step=search.next()
     while (!step.done) {
@@ -1423,14 +1458,14 @@ function *designSteps(model,options={}) {
       yield (round+1)/(refinements+1)
     }
     const limiting=scenarios.reduce((a,b)=>b.worst && b.worst.margin<a.worst.margin?b:a)
-    const {additions,next}=exchange(grid,scenarios,reserve)
+    const {additions,next}=exchange(grid,scenarios,goalReserves)
     const done=round===refinements||!additions.length
     rounds.push({round,samples:samples.length,evaluations:solution.evaluations,valuesNm:x,
       worst:limiting.worst,offset:limiting.offset,pass:limiting.pass,added:done?[]:additions})
     if (done) {
       const after=evaluateDesign(model,d,coarse)
       const {offset,...nominal}=scenarios[0]
-      return {before,after,dense:nominal,reserve,driftFraction,scenarios,rounds,evaluations,
+      return {before,after,dense:nominal,reserve,goalReserves,driftFraction,scenarios,rounds,evaluations,
         solution,project:changeThickness(project,x)}
     }
     grid=next
@@ -2981,11 +3016,20 @@ function variableTable(state,values,errors) {
 }
 function designLab(state) {
   const {model,project}=state
+  const preset=state.searchSettings
+  const perGoal=preset?.goalReserves
+  const individual=project.goals.map((g,i)=>g.relation==='match'?'':field('extra'+i,
+    '#'+(i+1)+' · '+g.quantity+' '+ops[g.relation]+' '+fmt(g.target*100)+'% · pp',
+    perGoal?perGoal[i]*100:Math.min(.1,100*(g.relation==='min'?1-g.target:g.target)))).join('')
   html('surface',targetList(state)+panel(tr('多目标厚度优化','Thickness optimization'),
-    variables(state)+'<div id="designInputs">'+row(field('starts',tr('起点数','Starts'),5,1)+field('iterations',tr('迭代上限','Iterations'),50,1)+
-      field('reserve',tr('额外裕量 · pp','Reserve · pp'),.1)+
-      field('refinements',tr('追加轮数上限','Refinements'),4,1)+
-      field('drift',tr('共模偏差 ±%','Shared drift ±%'),0)+
+    variables(state)+'<div id="designInputs">'+row(field('starts',tr('起点数','Starts'),preset?.starts??5,1)+
+      field('iterations',tr('迭代上限','Iterations'),preset?.iterations??50,1)+
+      field('refinements',tr('追加轮数上限','Refinements'),preset?.refinements??4,1)+
+      field('drift',tr('共模偏差 ±%','Shared drift ±%'),100*(preset?.driftFraction??0)))+
+      row(select('reserveMode',tr('额外裕量','Design reserve'),
+        [['uniform',tr('统一设置','Uniform')],['individual',tr('逐项设置','Per target')]],perGoal?'individual':'uniform')+
+      '<div id="commonReserve">'+field('reserve',tr('裕量 · pp','Reserve · pp'),100*(preset?.reserve??.001))+'</div>'+
+      '<div id="targetReserves" class="row" hidden>'+(individual||note(tr('匹配项不使用裕量。','Matches use no reserve.')))+'</div>'+
       button('designRun',tr('开始优化','Optimize'),'primary'))+'</div>'+
     progress()+'<div id="designResult" hidden><div id="designMetrics"></div><div id="designValues"></div>'+
       '<div id="designKey"></div>'+canvas('proposal',tr('优化前后','Design comparison'))+feedback(state)+
@@ -3023,14 +3067,32 @@ function designLab(state) {
       dense.count+tr(' 个点。',' points.'))+
       table([tr('整体偏差','Drift'),tr('最小裕量 pp','Min margin pp'),tr('限制位置','Limiting point'),tr('结果','Result')],
         scenarios.map(s=>[pct(s.offset,3),margin(s),where(s),outcome(s)]))+
+      (project.goals.some(g=>g.relation!=='match')?
+        '<h3>'+tr('各偏差下的最小裕量','Smallest margins across the tested offsets')+'</h3>'+
+        table([tr('目标','Target'),tr('期望 pp','Requested pp'),tr('实际 pp','Achieved pp'),tr('裕量检查','Reserve check')],
+          project.goals.flatMap((g,i)=>{
+            if (g.relation==='match') return []
+            const value=Math.min(...scenarios.map(s=>s.goals[i].worst.margin))
+            const extra=result.goalReserves[i]
+            return [['#'+(i+1)+' '+g.quantity,pp(extra),pp(value),
+              value>=extra-1e-12?tr('达到','Met'):tr('不足','Short')]]
+          })):'')+
       (rounds.length>1?table([tr('轮次','Round'),tr('目标采样','Samples'),tr('最小裕量 pp','Min margin pp'),tr('新增波长 nm','Added nm')],
         rounds.map(r=>[r.round+1,r.samples,margin(r),r.added.map(v=>fmt(v.wavelengthNm,7)).join(', ')||'—'])):''))
     draw()
   }
   el('designInputs').oninput=clear
+  function reserveMode() {
+    el('commonReserve').hidden=str('reserveMode')==='individual'
+    el('targetReserves').hidden=!el('commonReserve').hidden
+  }
+  change('reserveMode',reserveMode)
+  reserveMode()
   click('designRun',()=>{
     clear()
-    return jobs.run('design',project,[{starts:num('starts'),iterations:num('iterations'),reserve:num('reserve')/100,
+    const extra=str('reserveMode')==='individual'?
+      {goalReserves:project.goals.map((g,i)=>g.relation==='match'?0:num('extra'+i)/100)}:{reserve:num('reserve')/100}
+    return jobs.run('design',project,[{starts:num('starts'),iterations:num('iterations'),...extra,
       refinements:num('refinements'),driftFraction:num('drift')/100}],complete)
   })
   click('designApply',()=>state.commit(result.project,{tab:'spectra',trace:'power'}))
@@ -3792,7 +3854,7 @@ return {serve}
 })()
 
 const module25=(()=>{
-// Generated by tools/study.mjs from validation/process.json
+// Generated by tools/study.mjs from process.json and guardbands.json in validation/
 const study = {
   "drawsPerDesign": 16384,
   "sharedSigma": 0.004,
@@ -3834,13 +3896,271 @@ const study = {
     }
   }
 }
+const experiment = {
+  "designs": {
+    "outer": {
+      "valuesNm": [
+        85.51051963336799,
+        102.68468593354802,
+        94.94872810741214,
+        102.04315356489803
+      ],
+      "project": "edge",
+      "options": {
+        "starts": 5,
+        "iterations": 50,
+        "reserve": 0.001,
+        "refinements": 4,
+        "driftFraction": 0.01
+      },
+      "limitingGoal": 1
+    },
+    "outerWide": {
+      "valuesNm": [
+        8,
+        200,
+        84.71383014789612,
+        152.26897676764807
+      ],
+      "project": "edge",
+      "options": {
+        "starts": 5,
+        "iterations": 50,
+        "goalReserves": [
+          0.1,
+          0.01
+        ],
+        "refinements": 4,
+        "driftFraction": 0.01
+      },
+      "limitingGoal": 2
+    },
+    "all": {
+      "valuesNm": [
+        77.12793013183553,
+        124.82801475608537,
+        73.68343518675758,
+        121.63295265112471,
+        74.85186163937172,
+        120.35394642078379,
+        66.81206889066117,
+        117.82478449355568,
+        75.03166679526299,
+        125.47596293954334,
+        80.04732700397636,
+        158.9696479310138
+      ],
+      "project": "edge-all",
+      "options": {
+        "starts": 5,
+        "iterations": 50,
+        "reserve": 0.001,
+        "refinements": 4,
+        "driftFraction": 0.01
+      },
+      "limitingGoal": 1
+    },
+    "allWide": {
+      "valuesNm": [
+        85.92701625279952,
+        115.41419444985037,
+        76.11084908139041,
+        121.80643398130152,
+        69.8904237954324,
+        123.24351571606726,
+        73.05158901959757,
+        118.40423673140506,
+        77.30245172189889,
+        119.61901152993676,
+        86.89714258918075,
+        117.72229157857174
+      ],
+      "project": "edge-all",
+      "options": {
+        "starts": 5,
+        "iterations": 50,
+        "goalReserves": [
+          0.1,
+          0.01
+        ],
+        "refinements": 4,
+        "driftFraction": 0.01
+      },
+      "limitingGoal": 2
+    }
+  },
+  "nominalProcess": {
+    "seed": 150877,
+    "drawsPerDesign": 65536,
+    "sharedSigma": 0.004,
+    "perLayerSigma": 0.012,
+    "designs": {
+      "outer": {
+        "passed": 18318,
+        "coarsePassed": 20287,
+        "missedFailures": 1969,
+        "passBandOnlyFailures": 45916,
+        "stopBandOnlyFailures": 602,
+        "bothBandFailures": 700,
+        "interval95": [
+          0.27608775215104586,
+          0.2829590908572921
+        ],
+        "marginQuantiles": [
+          -0.05898598333646342,
+          -0.010803626956303158,
+          0.008414908288583921
+        ]
+      },
+      "outerWide": {
+        "passed": 0,
+        "coarsePassed": 0,
+        "missedFailures": 0,
+        "passBandOnlyFailures": 0,
+        "stopBandOnlyFailures": 65451,
+        "bothBandFailures": 85,
+        "interval95": [
+          0,
+          0.000058612574202025656
+        ],
+        "marginQuantiles": [
+          -0.023277749339779896,
+          -0.01571602645492138,
+          -0.012898565576814288
+        ]
+      },
+      "all": {
+        "passed": 7062,
+        "coarsePassed": 7961,
+        "missedFailures": 899,
+        "passBandOnlyFailures": 57225,
+        "stopBandOnlyFailures": 181,
+        "bothBandFailures": 1068,
+        "interval95": [
+          0.1054065566386513,
+          0.11015456075735815
+        ],
+        "marginQuantiles": [
+          -0.07253744618952049,
+          -0.021252026975813576,
+          0.005928286720155605
+        ]
+      },
+      "allWide": {
+        "passed": 65498,
+        "coarsePassed": 65498,
+        "missedFailures": 0,
+        "passBandOnlyFailures": 30,
+        "stopBandOnlyFailures": 7,
+        "bothBandFailures": 1,
+        "interval95": [
+          0.9992042852360171,
+          0.9995775021921557
+        ],
+        "marginQuantiles": [
+          0.005197548019897812,
+          0.009173316611864069,
+          0.010626684985716981
+        ]
+      }
+    },
+    "outerToAllWide": {
+      "both": 18317,
+      "gained": 47181,
+      "lost": 1,
+      "neither": 37
+    }
+  },
+  "doubleSpread": {
+    "seed": 150878,
+    "drawsPerDesign": 32768,
+    "sharedSigma": 0.008,
+    "perLayerSigma": 0.024,
+    "designs": {
+      "outer": {
+        "passed": 5195,
+        "coarsePassed": 5527,
+        "missedFailures": 332,
+        "passBandOnlyFailures": 21955,
+        "stopBandOnlyFailures": 1360,
+        "bothBandFailures": 4258,
+        "interval95": [
+          0.15462422378906113,
+          0.16253346391307874
+        ],
+        "marginQuantiles": [
+          -0.13089738791862937,
+          -0.03185139959566624,
+          0.007847409837826088
+        ]
+      },
+      "outerWide": {
+        "passed": 0,
+        "coarsePassed": 0,
+        "missedFailures": 0,
+        "passBandOnlyFailures": 0,
+        "stopBandOnlyFailures": 30205,
+        "bothBandFailures": 2563,
+        "interval95": [
+          0,
+          0.00011721827793903778
+        ],
+        "marginQuantiles": [
+          -0.044533348208436296,
+          -0.019308396476924637,
+          -0.013154391553734593
+        ]
+      },
+      "all": {
+        "passed": 2156,
+        "coarsePassed": 2300,
+        "missedFailures": 144,
+        "passBandOnlyFailures": 25461,
+        "stopBandOnlyFailures": 514,
+        "bothBandFailures": 4637,
+        "interval95": [
+          0.06316209349037218,
+          0.06853149669874627
+        ],
+        "marginQuantiles": [
+          -0.15099510384899315,
+          -0.047261482846770564,
+          0.005698107002926565
+        ]
+      },
+      "allWide": {
+        "passed": 28430,
+        "coarsePassed": 28498,
+        "missedFailures": 68,
+        "passBandOnlyFailures": 2258,
+        "stopBandOnlyFailures": 1590,
+        "bothBandFailures": 490,
+        "interval95": [
+          0.8639021212037553,
+          0.8712411886487804
+        ],
+        "marginQuantiles": [
+          -0.03380472317225422,
+          0.006969987394891002,
+          0.010423075544883609
+        ]
+      }
+    },
+    "outerToAllWide": {
+      "both": 4922,
+      "gained": 23508,
+      "lost": 273,
+      "neither": 4065
+    }
+  }
+}
 
-return {study}
+return {study,experiment}
 })()
 
 const module26=(()=>{
-const { study }=module25
-const { example }=module6
+const { study,experiment }=module25
+const { example,allLayersEdge }=module6
 const { changeThickness }=module4
 const { nearest,numericCsv }=module5
 const { tr,el,html,text,fmt,pct,field,button,select,click,change,num,table,panel,row,metrics,chip,note,download,jsonOut,progress,jobRunner }=module11
@@ -3852,6 +4172,43 @@ function loadStudy(state,mode='search') {
   const project=changeThickness(example('edge'),study.designs[mode].valuesNm)
   project.name='Edge filter · '+mode
   state.load(project,{tab:'review',id:'audit',caseMode:mode,marker:444})
+}
+const cases=()=>[
+  ['outer',tr('4 层可调 · 统一','4 free · uniform')],
+  ['outerWide',tr('4 层可调 · 分项','4 free · separate')],
+  ['all',tr('12 层可调 · 统一','12 free · uniform')],
+  ['allWide',tr('12 层可调 · 分项','12 free · separate')]
+]
+function loadExperiment(state,mode='allWide',restart=false) {
+  const {valuesNm,project,options}=experiment.designs[mode]
+  const base=project==='edge-all'?allLayersEdge():example('edge')
+  if (restart) return state.load(base,{tab:'design',marker:550,searchSettings:options})
+  const updated=changeThickness(base,valuesNm)
+  updated.name='Edge filter · '+mode
+  state.load(updated,{tab:'review',id:'robust',caseMode:mode,marker:550})
+}
+function experimentPanel(state) {
+  const {nominalProcess:base,doubleSpread:wide}=experiment
+  const rate=(group,id)=>pct(group.designs[id].passed/group.drawsPerDesign,3)
+  const spread=group=>pct(group.sharedSigma,1)+' / '+pct(group.perLayerSigma,1)
+  const cards=cases().map(([id,name])=>'<button id="switch-'+id+'" aria-pressed="'+(state.caseMode===id)+'">'+
+    '<span>'+name+'</span><strong>'+rate(base,id)+'</strong><small>'+
+    tr('偏差加倍 ','2× spread ')+rate(wide,id)+'</small></button>').join('')
+  const compare=[base,wide].map(group=>{
+    const r=group.designs[state.caseMode]
+    return [spread(group),r.passed+' / '+group.drawsPerDesign,r.interval95.map(x=>pct(x,3)).join(' – '),
+      r.passBandOnlyFailures,r.stopBandOnlyFailures,r.bothBandFailures]
+  })
+  return panel(tr('12 层短波通滤光片的四种设计','Four designs for a 12-film short-pass filter'),
+    note(tr('验收要求通带 T ≥ 80%、阻带 T ≤ 3%。统一设置各留 0.1 个百分点，分项设置分别留 10 和 1 个百分点。选择设计，查看模拟达标率与下方光谱。',
+      'Limits are T ≥ 80% in the passband and T ≤ 3% in the stopband. The requested reserves are 0.1 pp each or 10 and 1 pp respectively. Pick a design to inspect the simulated pass fraction and spectrum.'))+
+    '<div class="choices" id="experiment">'+cards+'</div>'+
+    table([tr('共模 / 逐层 σ','Shared / film σ'),tr('达标 / 抽样','Pass / draws'),'Wilson 95%',
+      tr('仅通带失败','Passband only'),tr('仅阻带失败','Stopband only'),tr('两带失败','Both fail')],compare)+
+    note(tr('固定模拟记录。每行四种设计共用同一批厚度扰动，检查 1666 个波长点。此处达标率不代表实际制程良率。下方复查独立计算，不更改此表。',
+      'Recorded simulations on 1,666 samples. Each row reuses the same thickness errors across four designs. These rates do not establish production yield. Live review below leaves the table unchanged.'))+
+    row(button('rerunCase',tr('载入此方案的优化起点','Load initial design and settings'),'quiet')+
+      button('caseReport',tr('模拟记录 JSON','Study JSON'))+button('backAudit',tr('查看漏检案例','Filter inspection'))))
 }
 function comparison(state) {
   if (!state.caseMode) return panel(tr('滤光片案例','Filter case study'),
@@ -3866,18 +4223,21 @@ function comparison(state) {
       }))+
     note(tr('固定模拟记录，每种设计使用相同的 ','Recorded simulation. Each design uses the same ')+n+
       tr(' 组扰动，整片 / 逐层相对标准差 ',' draws with shared / independent standard deviations ')+pct(sharedSigma)+' / '+pct(perLayerSigma)+
-      tr('。对比 54 点与 1666 点。共模列单独检查 −1% 至 +1% 的 41 个偏差。表格不随上方扫描参数变化，实际良率需由制程数据验证。',' . Compared 54 and 1,666 points. The last column tests 41 shared offsets from −1% to +1% separately. The table is independent of live controls. Production yield needs process data.')))
+      tr('。对比 54 点与 1666 点。共模列单独检查 −1% 至 +1% 的 41 个偏差。表格不随上方扫描参数变化，实际良率需由制程数据验证。','. Compared 54 and 1,666 points. The last column tests 41 shared offsets from −1% to +1% separately. The table is independent of live controls. Production yield needs process data.'))+
+    row(button('nextStudy',tr('下一步 · 分配通带与阻带裕量','Next · Set passband and stopband reserves'),'quiet')))
 }
 function reviewLab(state) {
   const {project}=state
   const hasTargets=project.goals.length>0
-  const studyButtons=state.caseMode?'<div class="study">'+modes().map(([id,name])=>
+  const robust=state.id==='robust' && !!state.caseMode
+  const studyButtons=state.caseMode && !robust?'<div class="study">'+modes().map(([id,name])=>
     '<button id="case-'+id+'" aria-pressed="'+(state.caseMode===id)+'">'+name+'</button>').join('')+'</div>':''
   const relations={min:'≥',max:'≤',match:'='}
   const targets=project.goals.map((g,i)=>[i,'#'+(i+1)+'　'+g.quantity+' '+relations[g.relation]+' '+fmt(100*g.target)+'%　·　'+
     fmt(g.startNm,7)+'–'+fmt(g.stopNm,7)+' nm　·　'+fmt(g.angleDeg)+'° '+(g.polarization==='mean'?tr('非偏振','Unpolarized'):g.polarization)])
-  html('surface',(hasTargets?panel(tr('光谱指标复查','Spectral limit review'),studyButtons+
-    '<div id="reviewControls">'+row(select('reviewGoal',tr('设计指标','Target'),targets,0)+
+  const initialBand=robust?experiment.designs[state.caseMode].limitingGoal-1:0
+  html('surface',(robust?experimentPanel(state):'')+(hasTargets?panel(tr('光谱指标复查','Spectral limit review'),studyButtons+
+    '<div id="reviewControls">'+row(select('reviewGoal',tr('设计指标','Target'),targets,initialBand)+
       field('subdivisions',tr('区间细分数','Subdivisions'),32,1)+field('reviewOffset',tr('整体偏差 %','Drift %'),0)+
       button('reviewRun',tr('重新计算','Recheck'),'outline'))+'</div>'+progress()+
     '<div id="reviewResults" hidden><div id="reviewStats"></div><div class="heading">'+
@@ -3892,9 +4252,16 @@ function reviewLab(state) {
       '<div id="reviewTable"></div>'+
       note(tr('仅使用设计指标中的波长、偏振与角度。约束按每一个采样点判定，匹配项仅报告最大绝对偏差。有限网格仍会漏掉更窄的峰。',
         'Uses target wavelengths, polarizations and angles. Limits apply at samples. Match terms show peak absolute error. Even a fine grid can miss narrow features.'))+'</div>'):
-      panel(tr('指标复查','Review'),note(tr('请在优化页添加设计指标。','Add targets in Design.'))))+comparison(state))
-  if (state.caseMode) for (const [id] of modes()) click('case-'+id,()=>loadStudy(state,id))
-  else click('loadStudy',()=>loadStudy(state))
+      panel(tr('指标复查','Review'),note(tr('请在优化页添加设计指标。','Add targets in Design.'))))+(robust?'':comparison(state)))
+  if (robust) {
+    for (const [id] of cases()) click('switch-'+id,()=>loadExperiment(state,id))
+    click('rerunCase',()=>loadExperiment(state,state.caseMode,true))
+    click('caseReport',()=>jsonOut('lumastack-reserves',experiment))
+    click('backAudit',()=>loadStudy(state))
+  } else if (state.caseMode) {
+    for (const [id] of modes()) click('case-'+id,()=>loadStudy(state,id))
+    click('nextStudy',()=>loadExperiment(state))
+  } else click('loadStudy',()=>loadStudy(state))
   if (!hasTargets) return {}
   const task=jobRunner()
   let report=null,band=null,at=0,zoom=true,center=0
@@ -3988,7 +4355,7 @@ function reviewLab(state) {
   return {resize:draw,dispose:task.dispose}
 }
 
-return {loadStudy,reviewLab}
+return {loadStudy,loadExperiment,reviewLab}
 })()
 
 const module27=(()=>{
@@ -4004,7 +4371,7 @@ const { fitLab }=module22
 const { designLab,processLab }=module17
 const { windowLab,detectorLab,sensorLab }=module23
 const { serve }=module24
-const { loadStudy,reviewLab }=module26
+const { loadStudy,loadExperiment,reviewLab }=module26
 
 const labs=[
   ['spectra','光谱','Spectrum',spectralLab],
@@ -4031,7 +4398,8 @@ function mark(index) {
 }
 function current() {
   return {project:state.project,id:state.id,marker:state.model.grid[state.index],active:state.active,tab:state.tab,
-    trace:state.trace,resolution:state.resolution,observations:state.observations,edited:state.edited,caseMode:state.caseMode}
+    trace:state.trace,resolution:state.resolution,observations:state.observations,edited:state.edited,
+    searchSettings:state.searchSettings,caseMode:state.caseMode}
 }
 function compute(project,done) {
   const model=compile(project)
@@ -4061,6 +4429,7 @@ function install(computed,opts) {
   const {model}=computed
   const {tab='spectra',trace='power',id=null,active=0,observations=null,autoFit=false}=opts
   Object.assign(state,computed,{id,probeNm:null,resolution:opts.resolution,edited:!!opts.edited,caseMode:opts.edited?null:opts.caseMode,
+    searchSettings:opts.edited?null:opts.searchSettings,
     active:Math.max(0,Math.min(active,model.thicknessNm.length-1)),
     index:nearest(model.grid,opts.marker??model.grid[Math.floor(model.grid.length/2)]),tab,trace,observations,autoFit})
   render()
@@ -4098,6 +4467,7 @@ function undo() {
 }
 function choose(id,tab=shortcuts.get(id)??'spectra') {
   if (id==='audit') return loadStudy(state)
+  if (id==='robust') return loadExperiment(state)
   if (id==='bias') {
     const {project,data,change}=biasExample()
     const observations={labels:['模拟 · 2 nm SiO₂ · Gao 生成，Malitson 回归','Synthetic · 2 nm SiO₂ · Gao data, Malitson fit'],data,compare:change}
@@ -4112,6 +4482,7 @@ function choose(id,tab=shortcuts.get(id)??'spectra') {
 function header() {
   const label=tr('选择示例','Select a model')
   const items=[['',tr('选择示例','Examples')],['audit',tr('案例 · 滤光片漏检','Filter inspection')],
+    ['robust',tr('案例 · 设计裕量','Design reserves')],
     ['bias',tr('案例 · 测厚偏差','Metrology bias')],...presets.map(p=>[p.id,en()?p.en:p.zh])]
   html('bar','<div class="top"><div class="identity"><svg viewBox="0 0 40 40" aria-hidden="true">'+
     '<rect x="0" y="0" width="40" height="40" rx="11" fill="#11373e"/>'+
@@ -4121,7 +4492,8 @@ function header() {
     button('openProject',tr('打开工程','Open project'))+button('saveProject',tr('保存工程','Save project'),'primary')+
     button('language',en()?'中':'EN','lang')+button('help','?','round',tr('使用说明','Help'))+'</div></div>')
   const spec=presets.find(p=>p.id===state.id)
-  const title=state.caseMode?tr('滤光片的采样盲区','A missed filter dip'):state.id==='bias'?tr('测厚与材料偏差','Thickness and material bias'):
+  const title=state.caseMode && state.id==='robust'?tr('通带与阻带的设计裕量','Passband and stopband reserves'):
+    state.caseMode?tr('滤光片的采样盲区','A missed filter dip'):state.id==='bias'?tr('测厚与材料偏差','Thickness and material bias'):
     spec?(en()?spec.en:spec.zh):state.project.name
   html('hero','<div><div class="eyebrow"><span></span>'+tr('薄膜光学实验台','THIN-FILM OPTICS')+
     (state.edited?tr('　·　已编辑','　·　EDITED'):'')+'</div><h1>'+esc(title)+'</h1></div>'+
@@ -4228,7 +4600,7 @@ else {
   }).observe(el('workspace'))
   language(new URLSearchParams(location.search).get('lang')==='en')
   const id=location.hash.slice(1)
-  choose(['audit','bias'].includes(id)||presets.some(p=>p.id===id)?id:'mirror')
+  choose(['audit','bias','robust'].includes(id)||presets.some(p=>p.id===id)?id:'mirror')
 }
 
 return {}

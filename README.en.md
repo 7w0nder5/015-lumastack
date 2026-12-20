@@ -16,6 +16,12 @@ Use **EN** in the top toolbar when starting from the Chinese version. Compare th
 
 Offsets span −1% to +1%. The random draws use 0.4% shared and 1.2% independent relative standard deviations, with a single physical stack per draw. The coarse grid would have accepted 527 additional failing stacks in the last case. These are simulated pass fractions. Real process yield requires measured process data. [Independent calculation](validation/process.py) · [Recorded results](validation/process.json)
 
+## Can the same 12 layers tolerate more variation?
+
+[Compare four designs](https://7w0nder5.github.io/015-lumastack/?lang=en#robust). All four retain the original limits. With a reserve of 0.1 percentage points on both bands, the four-variable search passed 18,318 of 65,536 fresh draws. Freeing all 12 layers alone reduced that count to 7,062. Asking for 10 points of passband reserve and 1 point of stopband reserve with four variables produced zero passes. Combining the two changes produced **65,498 passes and 38 failures**.
+
+Every design saw the same sequence of relative errors. The simulated results depend on the assumed distribution, parameter bounds and search. [See the two spread levels and failure counts](validation/guardbands.json).
+
 ## What you can do
 
 - [Design a mirror](https://7w0nder5.github.io/015-lumastack/?lang=en#mirror) or [inspect a 1550 nm cavity](https://7w0nder5.github.io/015-lumastack/?lang=en#cavity). Plot reflection, transmission, film absorption, s/p separation, phase, delay and dispersion. Pick an angle and wavelength on the map and inspect local fields.
@@ -31,7 +37,7 @@ In the [telecom filter](https://7w0nder5.github.io/015-lumastack/?lang=en#cavity
 
 ## Run locally
 
-Extract the [offline archive](https://github.com/7w0nder5/015-lumastack/releases/latest) and open `LumaStack.html`, or open `docs/index.html` in a checkout. The standalone app includes the material data, ten basic designs, two worked cases and local calculation workers. It needs no server. Source links open external sites. The public instrument file is downloaded separately.
+Extract the [offline archive](https://github.com/7w0nder5/015-lumastack/releases/latest) and open `LumaStack.html`, or open `docs/index.html` in a checkout. The standalone app includes the material data, ten basic designs, three worked cases and local calculation workers. It needs no server. Source links open external sites. The public instrument file is downloaded separately.
 
 The CLI needs Node.js 22 or newer. No runtime packages are required.
 
@@ -39,7 +45,7 @@ The CLI needs Node.js 22 or newer. No runtime packages are required.
 node cli.mjs examples
 node cli.mjs point examples/mirror.json 1064
 node cli.mjs instrument-csv examples/cavity.json 5 gaussian > readings.csv
-node cli.mjs optimized examples/edge.json examples/drift.json > optimized.json
+node cli.mjs optimized examples/edge-all.json examples/guardbands.json > optimized.json
 node cli.mjs check optimized.json 32
 node cli.mjs calibrated examples/counts.csv > corrected.csv
 node cli.mjs fit examples/oxide.json corrected.csv

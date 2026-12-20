@@ -31,6 +31,13 @@ export function mirrors(map,high,low,pairs,centerNm,cavity=false) {
   return [...layers,{...a},quarterWave(map,low,centerNm,2),{...a},...layers.slice().reverse().map(x=>({...x}))]
 }
 
+export function allLayersEdge() {
+  const p=example('edge')
+  p.name='Short-pass edge · all layers'
+  p.variables=p.layers.map((layer,i)=>variable([i+1],8,layer.material==='titania'?130:200))
+  compile(p)
+  return p
+}
 export const presets=[
   {id:'arc',zh:'硅片减反射膜',en:'Silicon AR coating',marker:550},
   {id:'mirror',zh:'激光介质反射镜',en:'Dielectric mirror',marker:1064},

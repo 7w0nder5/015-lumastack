@@ -82,6 +82,12 @@ label input[type=file]{width:100%}
 .study{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:17px}
 .study button{color:#406262;background:#f6f9f9}
 .study button[aria-pressed=true]{color:#066960;border-color:#87bdb3;background:#def3eb}
+.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:15px 0}
+.choices button{display:flex;flex-flow:column;align-items:flex-start;gap:5px;padding:14px;white-space:normal;text-align:left;background:#f5f9f8}
+.choices button[aria-pressed=true]{background:#123b42;color:#fff;border-color:#123b42}
+.choices button strong{font-size:clamp(19px,1.7vw,25px);letter-spacing:-.04em}
+.choices button small{font-size:11px;color:#53696e}
+.choices button[aria-pressed=true] small{color:#89e0cc}
 #reviewNm{min-width:90px;font-size:12px;text-align:right}
 #reviewKey{margin:10px 0}
 #reviewControls .row label:first-child{flex:1 1 220px}
@@ -104,6 +110,8 @@ label input[type=file]{width:100%}
 #compareDetails label{flex:1 1 120px}
 .controls select,.heading select,.heading button{min-height:33px;padding-block:5px}
 .controls .row{margin:0}
+#targetReserves{margin:0;max-width:100%}
+#targetReserves label{min-width:105px}
 .metrics{display:flex;flex-wrap:wrap;gap:1px;border-radius:11px;background:#e1eae7;overflow:hidden;margin:10px 0 18px;border:1px solid #e4ecea}
 .metric{flex:1 0 128px;background:#f6f9f8;display:flex;flex-direction:column;padding:13px 17px;gap:5px;min-width:0}
 .metric span{font-size:12px;color:var(--muted);font-weight:500}
@@ -160,6 +168,7 @@ dialog input{width:100%}
 .material-info .note{margin-top:2px}
 footer{padding-block:27px;color:#627978;font-size:11.5px}
 @media(max-width:1180px){
+.choices{grid-template-columns:repeat(2,minmax(0,1fr))}
 .top,main,footer{padding-inline:20px}
 .layout{gap:14px;grid-template-columns:290px minmax(0,1fr)}
 .card{padding:17px}
@@ -213,6 +222,7 @@ button.goal{grid-template-columns:1fr 1fr}
 footer span:last-child{display:none}
 }
 @media(max-width:510px){
+.choices button{padding:10px 8px;font-size:12px}
 .top{position:relative}
 .top-actions{grid-template-columns:minmax(0,1fr) auto auto}
 #language,#help{position:absolute;top:13px}

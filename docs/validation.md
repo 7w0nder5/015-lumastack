@@ -31,6 +31,34 @@ python validation/process.py
 
 第一条命令应退出 1 并报告超限。不要把它与输入错误的退出码 2 混淆。Python 脚本还用四输入数值微分检查计数校正，另对示例文件第 41 行独立抽样 20 万次。功率比经验标准差为 0.00048714，一阶预测为 0.00048774。
 
+## 设计裕量与可调膜层数
+
+[四种设计的交互对照](https://7w0nder5.github.io/015-lumastack/#robust) · [独立复核脚本](../validation/guardbands.py) · [完整结果](../validation/guardbands.json) · [12 层分项设计](../examples/edge-guarded.json)
+
+沿用前述 12 层短波通滤光片。材料、初始厚度、验收波段和限值都不变，考察两个因素。其一是仅允许第 1、2、11、12 层变化，或允许 12 层分别变化。两种材料的厚度边界为 TiO₂ 8–130 nm、SiO₂ 8–200 nm。其二是给两个波段统一设置 0.1 个百分点的额外裕量，或在通带、阻带分别设置 10 和 1 个百分点。后者等价于搜索时希望 T ≥ 90% 和 T ≤ 2%。所有验收仍用 80% 和 3%。
+
+搜索使用 5 个起点，每起点最多 50 次迭代，允许最多 4 轮追加波长，纳入共模偏差 0 与 ±1%。在初步试算后固定四组设计，再用新的随机流作配对评估。每次施加一套相对扰动，复用到四种设计的相同层号。材料色散和入射角保持固定。Python 通过独立 Airy 递推核对 1666 个标称位置，与 JavaScript 裕量最大绝对差为 5.22×10⁻¹⁵ 以内。
+
+| 可调层数与裕量 | 标称通带最低 T | 标称阻带最高 T | 标准波动下通过 / 65,536 | 双倍波动下通过 / 32,768 |
+| --- | ---: | ---: | ---: | ---: |
+| 4 层，统一 | 80.3279% | 2.2943% | 18,318 · 27.951% | 5,195 · 15.854% |
+| 4 层，分项 | 88.2481% | 4.3699% | 0 · 0% | 0 · 0% |
+| 12 层，统一 | 80.1336% | 2.3780% | 7,062 · 10.776% | 2,156 · 6.580% |
+| 12 层，分项 | 90.0617% | 1.9761% | 65,498 · 99.942% | 28,430 · 86.761% |
+
+标准波动用 PCG64 种子 150877，共模和独立相对标准差为 0.4% 和 1.2%。双倍波动用种子 150878，对应 0.8% 和 2.4%。两档共评估 393,216 套扰动后的膜系，每套分别检查 1666 个波长位置。此处“标准”只指模拟基准设置。前一节的 16,384 次实验使用另一随机流。
+
+- 只放开变量时，优化器找到了通带余量很小的可行解。只增加裕量时，第 1 层到达厚度下界，第 2 层到达上界，780 nm 处阻带透射率超限。这一局部搜索结果不能证明四个变量下无解。
+- 12 层分项设计在标称厚度下满足额外裕量。纳入 ±1% 共模偏差后，最差阻带裕量约 0.6420 个百分点，仍通过原指标，未留足期望的 1 个百分点。界面会分别报告这两种判定。
+- 标准波动下，这一设计的模拟达标率 Wilson 95% 区间为 99.920%–99.958%。38 次失败中，30 次仅通带失败、7 次仅阻带失败、1 次两者均失败。与 4 层统一设计逐次比较，47,181 次由失败转为通过，1 次由通过转为失败。
+- 双倍波动下，该设计的 4,338 次失败中，2,258 次仅通带失败、1,590 次仅阻带失败、490 次同时失败。原来的 54 点网格漏掉 68 次。分布、材料、角度和系统偏差均需根据实际测量重估。仿真不能证明生产良率，也未验证其他结构能获得相同改进。
+
+```sh
+node cli.mjs design examples/edge-all.json examples/guardbands.json
+node cli.mjs check examples/edge-guarded.json 32
+python validation/guardbands.py
+```
+
 ## 椭偏反演中的精度与偏差
 
 [打开测厚对照](https://7w0nder5.github.io/015-lumastack/#bias) · [模拟记录](../validation/retrieval.json) · [独立数据生成器](../validation/retrieval.py) · [批量回归程序](../validation/retrieval.mjs)
@@ -138,9 +166,12 @@ python validation/reference.py
 python validation/instrument.py
 python validation/public.py out/test-data.dat --fetch
 python validation/process.py
+python validation/guardbands.py
 python validation/retrieval.py
 python tools/package.py out
 ```
+
+[解压后的离线包记录](../validation/browser.json) 来自 Microsoft Edge 159.0.4402.72。与构建版分开测试，二者 HTML 的 SHA-256 一致。每次测试在中英文和 320–1440 像素的六种宽度下共检查页面 399 次，执行 50 次下载，未记录 HTTP 请求或页面报错。流程包含文件导入、无效参数、撤销、取消大工程、公开数据本地回放、重新优化和数据导出。此项验证仅覆盖记录的浏览器与用例。
 
 运行完整浏览器检查需要显式给出 Microsoft Edge 的可执行文件。测试通过独立无头会话读取本地 HTML，不复用个人浏览器配置。下例中的浏览器路径需与安装位置一致。
 
@@ -157,6 +188,7 @@ python validation/browser.py --edge "C:\Program Files (x86)\Microsoft\Edge\Appli
 ```sh
 mkdir run-015
 node validation/stress.mjs --seconds 10800 run-015
+node validation/check-stress.mjs run-015 10800
 ```
 
-使用新目录，完整结果按独占创建方式保存为 `stress.json`。在空目录复查单批可运行 `node validation/stress.mjs --batches 1 run-one 150`，其中 150 是示范批号，目录 run-one 需先创建。
+使用新目录，完整结果按独占创建方式保存为 `stress.json`。[结果检查器](../validation/check-stress.mjs) 检查三个源文件的摘要、各项计数、误差上界和最低时长。若同目录有原始逐分钟日志，还将检查批次和峰值单调性。它不重新执行长测。在空目录复查单批可运行 `node validation/stress.mjs --batches 1 run-one 150`，其中 150 是示范批号，目录 run-one 需先创建。

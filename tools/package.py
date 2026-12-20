@@ -6,9 +6,9 @@ import sys
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT=Path(__file__).resolve().parents[1]
-PROJECTS=("arc","cavity","detector","edge","edge-search","edge-refine","edge-drift","gaas","mirror",
+PROJECTS=("arc","cavity","detector","edge","edge-search","edge-refine","edge-drift","edge-all","edge-guarded","gaas","mirror",
           "oxide","sensor","splitter","thin-oxide","window")
-SETTINGS=("angle-change","drift","film-change","light","process","process-fine","refine","relative","search")
+SETTINGS=("angle-change","drift","film-change","guardbands","light","process","process-fine","refine","relative","search")
 SIGNALS=("bias","counts","custom-index","led","measurement")
 
 

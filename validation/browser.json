@@ -1,0 +1,53 @@
+{
+  "edge": "159.0.4402.72",
+  "playwright": "1.66.1",
+  "html": "LumaStack.html",
+  "sha256": "34318271a4290013c154c769c84c61e8e608ee17ee8a149191f3fe6518fd9c08",
+  "offline": true,
+  "publicFileChecked": true,
+  "languages": [
+    "zh-CN",
+    "en"
+  ],
+  "widths": [
+    1440,
+    1280,
+    1024,
+    768,
+    390,
+    320
+  ],
+  "pageChecks": 399,
+  "downloads": 50,
+  "networkRequests": 0,
+  "pageErrors": 0,
+  "exportedFiles": [
+    "lumastack-angle-R.csv",
+    "lumastack-calibration.json",
+    "lumastack-comparison.json",
+    "lumastack-corrected.csv",
+    "lumastack-counts.csv",
+    "lumastack-current.csv",
+    "lumastack-current.json",
+    "lumastack-design.json",
+    "lumastack-draws.csv",
+    "lumastack-field.csv",
+    "lumastack-fit.json",
+    "lumastack-fitted.json",
+    "lumastack-instrument.csv",
+    "lumastack-optimized.json",
+    "lumastack-phase.csv",
+    "lumastack-process.json",
+    "lumastack-project.json",
+    "lumastack-reserves.json",
+    "lumastack-residuals.csv",
+    "lumastack-review.csv",
+    "lumastack-review.json",
+    "lumastack-scan.csv",
+    "lumastack-sensor.csv",
+    "lumastack-spectrum.csv",
+    "lumastack-template.csv",
+    "lumastack-window.csv",
+    "lumastack-worst.json"
+  ]
+}

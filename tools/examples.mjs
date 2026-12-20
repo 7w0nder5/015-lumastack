@@ -1,5 +1,5 @@
 import { mkdirSync,writeFileSync } from 'node:fs'
-import { presets,example } from '../src/examples.mjs'
+import { presets,example,allLayersEdge } from '../src/examples.mjs'
 import { measuredExample,oxideReference,biasExample } from '../src/measurement.mjs'
 import { measurementsCsv } from '../src/fit.mjs'
 import { countExample } from '../src/calibration.mjs'
@@ -24,6 +24,8 @@ save('process-fine.json',{commonFraction:.004,independentFraction:.012,trials:10
 save('search.json',{starts:5,iterations:50,reserve:.001})
 save('refine.json',{starts:5,iterations:50,reserve:.001,refinements:4,driftFraction:0})
 save('drift.json',{starts:5,iterations:50,reserve:.001,refinements:4,driftFraction:.01})
+save('edge-all.json',allLayersEdge())
+save('guardbands.json',{starts:5,iterations:50,goalReserves:[.1,.01],refinements:4,driftFraction:.01})
 save('light.json',{source:{type:'thermal',temperatureK:5778,powerWm2:1000},activeLayers:[2],collection:.85})
 const {grid}=compile(example('detector'))
 const irradiance=illuminate(grid,{type:'gaussian',powerWm2:60,centerNm:650,fwhmNm:40})

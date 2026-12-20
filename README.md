@@ -2,11 +2,22 @@
 
 **54 个波长全部达标，滤光片就能通过验收吗？** 这片 12 层短波通滤光片在 445 nm 的透射率是 80.10%。把附近波长加密后，443.90625 nm 的透射率只有 **79.9636%**，低于 80% 的下限。
 
-**[打开滤光片复查 ↗](https://7w0nder5.github.io/015-lumastack/#audit)**　·　[测厚偏差](https://7w0nder5.github.io/015-lumastack/#bias)　·　[光谱实验台](https://7w0nder5.github.io/015-lumastack/)　·　[离线下载](https://github.com/7w0nder5/015-lumastack/releases/latest)　·　[English](README.en.md)
+**[打开滤光片复查 ↗](https://7w0nder5.github.io/015-lumastack/#audit)**　·　[设计裕量](https://7w0nder5.github.io/015-lumastack/#robust)　·　[测厚偏差](https://7w0nder5.github.io/015-lumastack/#bias)　·　[光谱实验台](https://7w0nder5.github.io/015-lumastack/)　·　[离线下载](https://github.com/7w0nder5/015-lumastack/releases/latest)　·　[English](README.en.md)
 
 [![LumaStack 在原采样点之间定位透射率低于下限的波长](docs/audit.png)](https://7w0nder5.github.io/015-lumastack/#audit)
 
 切到 **追加波长**，再试 **考虑共模偏差**。三种设计在相同的 16,384 组随机厚度扰动下，加密网格的模拟达标率从 **18.75%** 变为 **20.21%** 和 **28.09%**。最后一种通过了全部 41 个整体偏差检查，但逐层扰动下仍有大量失效。[查看独立复算和边界条件](docs/validation.md)
+
+## 哪种改动能让滤光片更耐受厚度波动？
+
+[对照四种设计](https://7w0nder5.github.io/015-lumastack/#robust)。保持材料、总层数和验收标准不变，只改两件事。允许优化外侧 4 层或全部 12 层，给通带和阻带留相同或不同的设计裕量。下表使用另一批 65,536 组厚度扰动，四种设计逐次共享扰动。
+
+| 可调厚度 | 统一留 0.1 个百分点 | 通带留 10、阻带留 1 个百分点 |
+| --- | ---: | ---: |
+| 外侧 4 层 | 18,318 次达标 · 27.951% | 0 次达标 |
+| 全部 12 层 | 7,062 次达标 · 10.776% | 65,498 次达标 · 99.942% |
+
+只放开全部变量或只提高裕量，结果都比原方案差。在这次搜索中，同时改变两项才提高了模拟达标率。共模和逐层相对标准差分别为 0.4% 和 1.2%。两种误差都加倍后，12 层分项设计的模拟达标率降至 **86.761%**。[检查失效原因和误差加倍实验](docs/validation.md#设计裕量与可调膜层数)
 
 ## 从设计到测量
 
@@ -36,7 +47,9 @@ LumaStack 是一个面向光电子器件、光学镀膜和半导体薄膜测量�
 3. 对照 [FAIRmat 公开 RC2 数据](https://github.com/FAIRmat-NFDI/pynxtools-ellips/blob/96a451665f9415317a69d3028ff15e4f47dce4e7/examples/test-data.dat)。固定材料模型，用 50° 与 60° 的 2,004 条观测拟合，70° 的 1,002 条观测独立核查。该模型得到 **2.11158 nm**。更换色散数据后结果会变化，文件标称 2 nm 不能作为溯源真值。[复现实验](docs/validation.md#公开测量回放)
 
 <details>
-<summary>查看仪器带宽、测厚对照和角谱界面</summary>
+<summary>查看设计裕量、仪器带宽、测厚对照和角谱界面</summary>
+
+![四组设计的达标率与两档厚度误差](docs/robust.png)
 
 ![同一波长上的理想光谱和仪器模拟读数](docs/bandpass.png)
 
@@ -48,14 +61,14 @@ LumaStack 是一个面向光电子器件、光学镀膜和半导体薄膜测量�
 
 ## 本地运行
 
-从 [Releases](https://github.com/7w0nder5/015-lumastack/releases/latest) 下载离线包并解压，打开 `LumaStack.html`。源码版直接打开 [docs/index.html](docs/index.html)。十个基础工程和两个对照案例都可以离线使用。导入文件在本地处理。公开数据原件和文献链接需另行访问。
+从 [Releases](https://github.com/7w0nder5/015-lumastack/releases/latest) 下载离线包并解压，打开 `LumaStack.html`。源码版直接打开 [docs/index.html](docs/index.html)。十个基础工程和三个对照案例都可以离线使用。导入文件在本地处理。公开数据原件和文献链接需另行访问。
 
 命令行需要 Node.js 22 或更高版本，无需安装运行时依赖。以下命令在仓库根目录执行。
 
 ```sh
 node cli.mjs point examples/mirror.json 1064
 node cli.mjs instrument-csv examples/cavity.json 5 gaussian > readings.csv
-node cli.mjs optimized examples/edge.json examples/drift.json > optimized.json
+node cli.mjs optimized examples/edge-all.json examples/guardbands.json > optimized.json
 node cli.mjs check optimized.json 32
 node cli.mjs compare examples/thin-oxide.json examples/bias.csv examples/film-change.json
 node cli.mjs --help

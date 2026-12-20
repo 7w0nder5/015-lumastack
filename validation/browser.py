@@ -2,6 +2,7 @@
 import argparse
 import csv
 import hashlib
+from importlib.metadata import version
 import io
 import json
 import math
@@ -15,6 +16,7 @@ parser.add_argument('--edge', required=True, type=Path)
 parser.add_argument('--file', type=Path, default=ROOT / 'docs/index.html')
 parser.add_argument('--public', type=Path, help='local FAIRmat test-data.dat')
 parser.add_argument('--screens', type=Path)
+parser.add_argument('--report', type=Path, help='write verification summary after all checks pass')
 args = parser.parse_args()
 if args.file.name == 'LumaStack.html':
     EX = args.file.resolve().parent / 'examples'
@@ -22,6 +24,8 @@ assert args.edge.is_file() and args.edge.name == 'msedge.exe'
 url = args.file.resolve().as_uri()
 errors, requests, exports = [], [], []
 probes = 0
+WIDTHS = [1440,1280,1024,768,390,320]
+LANGUAGES = ['zh-CN','en']
 
 
 def check(page):
@@ -279,6 +283,50 @@ def exercise(page):
     ready('reviewResults')
     assert node('reviewField').is_disabled()
     assert all(b['pass'] for b in download('reviewJson')['bands'])
+    click('nextStudy')
+    ready('experiment')
+    ready('reviewResults')
+    assert node('example').input_value() == 'robust'
+    experiment = download('caseReport')
+    assert experiment['nominalProcess']['drawsPerDesign'] == 65536
+    assert experiment['doubleSpread']['drawsPerDesign'] == 32768
+    guarded = download('saveProject')
+    assert guarded['layers'] == json.loads((EX/'edge-guarded.json').read_text(encoding='utf8'))['layers']
+    capture('robust')
+    for case in ['outer', 'outerWide', 'all', 'allWide']:
+        click('switch-'+case)
+        ready('reviewResults')
+        assert node('switch-'+case).get_attribute('aria-pressed') == 'true'
+        assert int(node('reviewGoal').input_value()) == experiment['designs'][case]['limitingGoal'] - 1
+        row = experiment['nominalProcess']['designs'][case]
+        assert f"{100*row['passed']/65536:.3f}%" in node('switch-'+case).inner_text()
+        assert ('未达标' in node('reviewFlag').inner_text()) == (case=='outerWide')
+    click('rerunCase')
+    ready('targetReserves')
+    assert node('reserveMode').input_value() == 'individual'
+    assert node('extra0').input_value() == '10' and node('extra1').input_value() == '1'
+    assert node('drift').input_value() == '1'
+    assert len(download('saveProject')['variables']) == 12
+    fill('extra1',4)
+    click('designRun')
+    ready('feedback')
+    assert 'below zero' in node('feedback').inner_text()
+    fill('extra1',1)
+    click('designRun')
+    ready('designResult')
+    recalculated = download('designJson')
+    assert recalculated['goalReserves'] == [.1,.01] and recalculated['reserve'] is None
+    assert all(s['pass'] for s in recalculated['scenarios'])
+    assert '不足' in node('designAudit').inner_text()
+    for actual, frozen in zip(recalculated['project']['layers'], guarded['layers'], strict=True):
+        assert abs(actual['thicknessNm']-frozen['thicknessNm']) < 1e-5
+    select('reserveMode','uniform')
+    assert node('reserve').is_visible() and not node('designResult').is_visible()
+    pick('robust')
+    ready('experiment')
+    click('backAudit')
+    ready('reviewResults')
+    assert node('reviewNm').inner_text().startswith('443.90625')
     pick('mirror')
     tab('process')
     fill('trials', 6000)
@@ -438,11 +486,11 @@ def exercise(page):
     pick('window')
     ready('plateResults')
     assert len(download('plateCsv')) == 401
-    for lang in ['zh-CN','en']:
+    for lang in LANGUAGES:
         if lang == 'en':
             click('language')
         assert page.locator('html').get_attribute('lang') == lang
-        for width in [1440,1280,1024,768,390,320]:
+        for width in WIDTHS:
             page.set_viewport_size({'width':width, 'height':900})
             for preset in ['arc','mirror','cavity','oxide','detector','sensor','window','splitter','gaas','edge']:
                 pick(preset)
@@ -457,6 +505,13 @@ def exercise(page):
             pick('mirror')
             for lab in ['spectra','field','angular','design','review','fit','process','photo','sensor','window']:
                 tab(lab)
+            pick('robust')
+            ready('experiment')
+            ready('reviewResults')
+            if width == 390 and lang == 'zh-CN':
+                capture('robust-mobile')
+            click('rerunCase')
+            ready('targetReserves')
             pick('audit')
             ready('reviewResults')
             if width == 390 and lang == 'zh-CN':
@@ -469,6 +524,10 @@ def exercise(page):
     ready('reviewResults')
     assert page.locator('html').get_attribute('lang') == 'en'
     assert 'A failure between' in node('reviewFlag').inner_text()
+    page.goto(url+'?lang=en&case=2#robust')
+    ready('experiment')
+    assert '12 free' in node('switch-allWide').inner_text()
+    check(page)
     print(f'{probes} page checks, {len(exports)} downloads, {len(requests)} network requests, {len(errors)} page errors')
 
 
@@ -478,5 +537,12 @@ if __name__ == '__main__':
         try:
             print('Microsoft Edge', browser.version)
             exercise(browser.new_page(viewport={'width':1440,'height':980},accept_downloads=True,offline=True))
+            if args.report:
+                summary = dict(edge=browser.version, playwright=version('playwright'), html=args.file.name,
+                               sha256=hashlib.sha256(args.file.read_bytes()).hexdigest(), offline=True,
+                               publicFileChecked=args.public is not None, languages=LANGUAGES, widths=WIDTHS,
+                               pageChecks=probes, downloads=len(exports), networkRequests=len(requests),
+                               pageErrors=len(errors), exportedFiles=sorted(set(name for name, digest in exports)))
+                args.report.write_text(json.dumps(summary, indent=2)+'\n', encoding='utf8', newline='\n')
         finally:
             browser.close()

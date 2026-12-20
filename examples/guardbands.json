@@ -1,0 +1,10 @@
+{
+  "starts": 5,
+  "iterations": 50,
+  "goalReserves": [
+    0.1,
+    0.01
+  ],
+  "refinements": 4,
+  "driftFraction": 0.01
+}

@@ -20,8 +20,9 @@ export function linearizeGoals(model,samples,d,derivatives=true,reserve=0) {
     const value=r[quantity]
     const diff=value-target
     const margin=relation==='match'?null:relation==='min'?diff:-diff
-    const active=margin===null||margin<reserve
-    const shift=relation==='match'?0:relation==='min'?-reserve:reserve
+    const extra=Array.isArray(reserve)?reserve[index]:reserve
+    const active=margin===null||margin<extra
+    const shift=relation==='match'?0:relation==='min'?-extra:extra
     const residual=active?(diff+shift)*factor:0
     const row={targetIndex:index+1,wavelengthNm:nm,value,margin,residual}
     if (derivatives) row.jacobian=vars.map(({layers})=>active ?
@@ -110,7 +111,7 @@ export function driftObjective(model,samples,d,offsets,reserve) {
     }))
   })
 }
-function exchange(grid,scenarios,reserve) {
+function exchange(grid,scenarios,goalReserves) {
   // Insert the limiting point of each target for each process setting.
   // The next search keeps every original wavelength with its original goal.
   const additions=[]
@@ -118,7 +119,7 @@ function exchange(grid,scenarios,reserve) {
     const updated=new Set(points)
     for (const scenario of scenarios) {
       const worst=scenario.goals[i].worst
-      if (!worst || worst.margin>=reserve-1e-12) continue
+      if (!worst || worst.margin>=goalReserves[i]-1e-12) continue
       const nm=worst.wavelengthNm
       if ([...updated].some(v=>Math.abs(v-nm)<=Math.max(v,nm)*1e-13)) continue
       updated.add(nm)
@@ -128,9 +129,26 @@ function exchange(grid,scenarios,reserve) {
   })
   return {additions,next}
 }
+function reserves(goals,options) {
+  if (!Object.hasOwn(options,'goalReserves')) {
+    const reserve=between(options.reserve??0,0,.25,'Design reserve')
+    return {reserve,goalReserves:goals.map(g=>g.relation==='match'?0:reserve)}
+  }
+  guard(!Object.hasOwn(options,'reserve'),'Use either reserve or goalReserves')
+  const entries=options.goalReserves
+  guard(Array.isArray(entries) && entries.length===goals.length,'Expected one reserve per target')
+  const goalReserves=goals.map(({relation,target},i)=>{
+    const value=between(entries[i],0,.25,'Reserve #'+(i+1))
+    if (relation==='match') guard(value===0,'A match needs zero reserve')
+    if (relation==='max') guard(value<=target,'Reserved maximum below zero')
+    if (relation==='min') guard(target+value<=1,'Reserved minimum above one')
+    return value
+  })
+  return {reserve:null,goalReserves}
+}
 export function *designSteps(model,options={}) {
-  exact(options,[],'Search options',['starts','iterations','reserve','refinements','driftFraction'])
-  const reserve=between(options.reserve??0,0,.25,'Design reserve')
+  exact(options,[],'Search options',['starts','iterations','reserve','goalReserves','refinements','driftFraction'])
+  const {reserve,goalReserves}=reserves(model.project.goals,options)
   const refinements=integer(options.refinements??0,0,8,'Refinement rounds')
   const driftFraction=between(options.driftFraction??0,0,.25,'Shared thickness drift')
   const starts=integer(options.starts??4,1,32,'Starts')
@@ -147,7 +165,7 @@ export function *designSteps(model,options={}) {
     const searchStarts=round?1:starts
     work+=offsets.length*(samples.length*searchStarts*(iterations+1)+dense.count)
     budget(model,work,1)
-    const evaluate=v=>driftObjective(model,samples,thicknessVector(project,v),offsets,reserve)
+    const evaluate=v=>driftObjective(model,samples,thicknessVector(project,v),offsets,goalReserves)
     const search=minimize(evaluate,project.variables,x,{starts:searchStarts,iterations})
     let step=search.next()
     while (!step.done) {
@@ -165,14 +183,14 @@ export function *designSteps(model,options={}) {
       yield (round+1)/(refinements+1)
     }
     const limiting=scenarios.reduce((a,b)=>b.worst && b.worst.margin<a.worst.margin?b:a)
-    const {additions,next}=exchange(grid,scenarios,reserve)
+    const {additions,next}=exchange(grid,scenarios,goalReserves)
     const done=round===refinements||!additions.length
     rounds.push({round,samples:samples.length,evaluations:solution.evaluations,valuesNm:x,
       worst:limiting.worst,offset:limiting.offset,pass:limiting.pass,added:done?[]:additions})
     if (done) {
       const after=evaluateDesign(model,d,coarse)
       const {offset,...nominal}=scenarios[0]
-      return {before,after,dense:nominal,reserve,driftFraction,scenarios,rounds,evaluations,
+      return {before,after,dense:nominal,reserve,goalReserves,driftFraction,scenarios,rounds,evaluations,
         solution,project:changeThickness(project,x)}
     }
     grid=next

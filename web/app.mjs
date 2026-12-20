@@ -10,7 +10,7 @@ import { fitLab } from './fit.mjs'
 import { designLab,processLab } from './design.mjs'
 import { windowLab,detectorLab,sensorLab } from './applications.mjs'
 import { serve } from './worker.mjs'
-import { loadStudy,reviewLab } from './review.mjs'
+import { loadStudy,loadExperiment,reviewLab } from './review.mjs'
 
 const labs=[
   ['spectra','光谱','Spectrum',spectralLab],
@@ -37,7 +37,8 @@ function mark(index) {
 }
 function current() {
   return {project:state.project,id:state.id,marker:state.model.grid[state.index],active:state.active,tab:state.tab,
-    trace:state.trace,resolution:state.resolution,observations:state.observations,edited:state.edited,caseMode:state.caseMode}
+    trace:state.trace,resolution:state.resolution,observations:state.observations,edited:state.edited,
+    searchSettings:state.searchSettings,caseMode:state.caseMode}
 }
 function compute(project,done) {
   const model=compile(project)
@@ -67,6 +68,7 @@ function install(computed,opts) {
   const {model}=computed
   const {tab='spectra',trace='power',id=null,active=0,observations=null,autoFit=false}=opts
   Object.assign(state,computed,{id,probeNm:null,resolution:opts.resolution,edited:!!opts.edited,caseMode:opts.edited?null:opts.caseMode,
+    searchSettings:opts.edited?null:opts.searchSettings,
     active:Math.max(0,Math.min(active,model.thicknessNm.length-1)),
     index:nearest(model.grid,opts.marker??model.grid[Math.floor(model.grid.length/2)]),tab,trace,observations,autoFit})
   render()
@@ -104,6 +106,7 @@ function undo() {
 }
 function choose(id,tab=shortcuts.get(id)??'spectra') {
   if (id==='audit') return loadStudy(state)
+  if (id==='robust') return loadExperiment(state)
   if (id==='bias') {
     const {project,data,change}=biasExample()
     const observations={labels:['模拟 · 2 nm SiO₂ · Gao 生成，Malitson 回归','Synthetic · 2 nm SiO₂ · Gao data, Malitson fit'],data,compare:change}
@@ -118,6 +121,7 @@ function choose(id,tab=shortcuts.get(id)??'spectra') {
 function header() {
   const label=tr('选择示例','Select a model')
   const items=[['',tr('选择示例','Examples')],['audit',tr('案例 · 滤光片漏检','Filter inspection')],
+    ['robust',tr('案例 · 设计裕量','Design reserves')],
     ['bias',tr('案例 · 测厚偏差','Metrology bias')],...presets.map(p=>[p.id,en()?p.en:p.zh])]
   html('bar','<div class="top"><div class="identity"><svg viewBox="0 0 40 40" aria-hidden="true">'+
     '<rect x="0" y="0" width="40" height="40" rx="11" fill="#11373e"/>'+
@@ -127,7 +131,8 @@ function header() {
     button('openProject',tr('打开工程','Open project'))+button('saveProject',tr('保存工程','Save project'),'primary')+
     button('language',en()?'中':'EN','lang')+button('help','?','round',tr('使用说明','Help'))+'</div></div>')
   const spec=presets.find(p=>p.id===state.id)
-  const title=state.caseMode?tr('滤光片的采样盲区','A missed filter dip'):state.id==='bias'?tr('测厚与材料偏差','Thickness and material bias'):
+  const title=state.caseMode && state.id==='robust'?tr('通带与阻带的设计裕量','Passband and stopband reserves'):
+    state.caseMode?tr('滤光片的采样盲区','A missed filter dip'):state.id==='bias'?tr('测厚与材料偏差','Thickness and material bias'):
     spec?(en()?spec.en:spec.zh):state.project.name
   html('hero','<div><div class="eyebrow"><span></span>'+tr('薄膜光学实验台','THIN-FILM OPTICS')+
     (state.edited?tr('　·　已编辑','　·　EDITED'):'')+'</div><h1>'+esc(title)+'</h1></div>'+
@@ -234,5 +239,5 @@ else {
   }).observe(el('workspace'))
   language(new URLSearchParams(location.search).get('lang')==='en')
   const id=location.hash.slice(1)
-  choose(['audit','bias'].includes(id)||presets.some(p=>p.id===id)?id:'mirror')
+  choose(['audit','bias','robust'].includes(id)||presets.some(p=>p.id===id)?id:'mirror')
 }
