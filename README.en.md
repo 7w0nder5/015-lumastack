@@ -57,6 +57,8 @@ Lengths are in vacuum nm and angles in degrees from the normal. Power fractions 
 
 ## Validation and limits
 
+The [three-hour optical run](validation/stress.json) covered 25,043,456 random stacks and 50,086,912 polarization comparisons. The largest power-balance discrepancy was about 7.55×10⁻¹⁵. [Minute-by-minute records](validation/progress.jsonl) and the [offline Edge check](validation/browser.json) document the two separate tests.
+
 On the [public FAIRmat instrument file](https://github.com/FAIRmat-NFDI/pynxtools-ellips/blob/96a451665f9415317a69d3028ff15e4f47dce4e7/examples/test-data.dat), fitting the 50° and 60° scans gives 2.11158 nm for a particular SiO₂ / Si model over 400–900 nm. Held-out 70° RMS errors are 0.03424° for Ψ and 0.15877° for Δ. File error columns set relative weights. The nominal label is insufficient to establish traceable accuracy. [Six model and holdout comparisons](validation/public.json)
 
 The solver assumes coherent plane waves, isotropic uniform films and a semi-infinite substrate, except for the explicit incoherent plate calculation. The bandwidth view convolves power with a Gaussian or triangular line shape under flat illumination and detector response. It leaves the optimizer and inverse solver unchanged. Scattering, roughness, gain and carrier transport are outside the model. Check optical constants, geometry, sampling and calibration for each physical sample.
@@ -65,6 +67,7 @@ The solver assumes coherent plane waves, isotropic uniform films and a semi-infi
 node tools/build.mjs
 node --test
 node validation/stress.mjs --batches 6
+node validation/check-stress.mjs validation 10800
 python tools/package.py out
 ```
 

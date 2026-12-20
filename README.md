@@ -78,6 +78,8 @@ node cli.mjs --help
 
 ## 工程与验证
 
+[三小时随机长测](docs/validation.md#随机长测) 完成了 25,043,456 组膜系和 50,086,912 次偏振对照。分层能量守恒最大偏差约为 7.55×10⁻¹⁵。[逐分钟记录](validation/progress.jsonl) 与 [离线包检查](validation/browser.json) 可直接复核。
+
 - [操作手册](docs/manual.md) 给出工程字段、CSV 模板、参数单位和完整操作步骤。
 - [数值方法](docs/methods.md) 说明稳定传输、厚度解析导数、反演可辨识性、校正和误差传播。
 - [材料来源](docs/materials.md) 列出 15 条固定版本的光学常数记录、原始文献和 3 个常数介质。
@@ -88,6 +90,7 @@ node cli.mjs --help
 node tools/build.mjs
 node --test
 node validation/stress.mjs --batches 6
+node validation/check-stress.mjs validation 10800
 python tools/package.py out
 ```
 

@@ -1,0 +1,32 @@
+{
+  "node": "v24.22.0",
+  "startUtc": "2026-12-20T15:32:22.718Z",
+  "firstBatch": 0,
+  "source": {
+    "optics": "f4de70fc79dd72c0a85948d08b1275dd22b07876e71e05542d077a3967221188",
+    "numeric": "e01f67a07162a9bd2383942af0ff443e852d200bf87089c1552fe3ff012582e8",
+    "stress": "d4227529853cc2e0830980f12a7ba8d29ff99fee1e7082fab456ffcd02e48b25"
+  },
+  "batches": 782608,
+  "stacks": 25043456,
+  "polarizedComparisons": 50086912,
+  "layerChecks": 400656340,
+  "thicknessPerturbations": 100173824,
+  "opaque": 1565216,
+  "peaks": {
+    "reflection": 2.3366078437485736e-13,
+    "partition": 7.549516567451064e-15,
+    "lossless": 7.549516567451064e-15,
+    "reciprocity": 5.2513549064769904e-14,
+    "split": 6.590645590330528e-14,
+    "flux": 7.66053886991358e-15,
+    "continuity": 1.9868029630580076e-15,
+    "scaledDerivative": 9.760417699495852e-9,
+    "opaque": 1.0087920413118926e-15,
+    "opaqueFlux": 1.186550857568136e-15,
+    "opaqueT": 0
+  },
+  "peakRssMiB": 210.91,
+  "seconds": 10800.005,
+  "endUtc": "2026-12-20T18:32:22.728Z"
+}
