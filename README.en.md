@@ -1,4 +1,4 @@
-# LumaStack · 015
+# LumaStack · Thin-film optics · 015
 
 **Can a filter fail between two passing samples?** This 12-film short-pass design clears every limit on a 5 nm grid. Sampling at 443.90625 nm reveals only **79.9636%** transmission against an 80% requirement.
 
@@ -15,6 +15,12 @@ Use **EN** in the top toolbar when starting from the Chinese version. Compare th
 | Shared drift included | +0.3279 pp | 41 | 4,602 |
 
 Offsets span −1% to +1%. The random draws use 0.4% shared and 1.2% independent relative standard deviations, with a single physical stack per draw. The coarse grid would have accepted 527 additional failing stacks in the last case. These are simulated pass fractions. Real process yield requires measured process data. [Independent calculation](validation/process.py) · [Recorded results](validation/process.json)
+
+## Hold out a measurement angle
+
+For ellipsometry, fit the 2,004 observations at 50° and 60°. Reserve the 1,002 observations at 70° for an independent check. Keep this split fixed when comparing dispersion models.
+
+[Optics](src/optics.mjs) · [Fit](src/fit.mjs) · [Material data](docs/materials.md) · [Public replay](docs/validation.md)
 
 ## Can the same 12 layers tolerate more variation?
 
@@ -72,3 +78,8 @@ python tools/package.py out
 ```
 
 [Optical references](validation/reference.json) · [Controlled coverage study](validation/retrieval.json) · [Capacity checks](validation/capacity.json) · [Materials and DOI links](docs/materials.md) · [Reproduction guide in Chinese](docs/validation.md)
+
+
+---
+
+[Project index](https://github.com/7w0nder5)　·　[CI runs](https://github.com/7w0nder5/015-lumastack/actions)
