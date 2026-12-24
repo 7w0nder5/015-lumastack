@@ -108,6 +108,30 @@ def exercise(page):
     page.set_default_timeout(5000)
     page.goto(url)
     ready('readings')
+    # Exercise the finder without loading a different dataset.
+    browser_page = page
+    browser_page.locator('#lab-find').click()
+    search = browser_page.locator('#lab-finder input')
+    rows = browser_page.locator('#lab-finder .lf-row')
+    assert rows.count() >= 2 and 'undefined' not in browser_page.locator('#lab-finder').inner_text()
+    search.press('ArrowUp')
+    assert rows.last.evaluate("e => e.classList.contains('lf-current')")
+    assert rows.last.get_attribute('target') == '_blank'
+    search.fill('zzzz-no-matches')
+    search.press('Enter')
+    assert rows.count() == 0 and search.is_visible()
+    search.fill('Angle map')
+    assert rows.count() > 0
+    search.press('Escape')
+    assert not search.is_visible()
+    # Invalid links must not replace the active experiment or survive a reload.
+    current = browser_page.evaluate("location.hash")
+    assert current
+    for fragment in ['invalid-view', current + '/invalid-view/extra']:
+        browser_page.evaluate("value => { location.hash = value }", fragment)
+        browser_page.wait_for_function("previous => location.hash === previous", arg=current)
+
+
     check(page)
     assert '99.640%' in node('readings').inner_text()
     assert node('markerNm').input_value() == '1064'

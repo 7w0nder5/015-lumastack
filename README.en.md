@@ -16,6 +16,8 @@ Use **EN** in the top toolbar when starting from the Chinese version. Compare th
 
 Offsets span −1% to +1%. The random draws use 0.4% shared and 1.2% independent relative standard deviations, with a single physical stack per draw. The coarse grid would have accepted 527 additional failing stacks in the last case. These are simulated pass fractions. Real process yield requires measured process data. [Independent calculation](validation/process.py) · [Recorded results](validation/process.json)
 
+In the [web app](https://7w0nder5.github.io/015-lumastack/?lang=en), press `/` or select the search icon. Search in English or Chinese, then use the arrow keys and `Enter`. Switching views keeps your data. Built-in examples open in a separate tab.
+
 ## Hold out a measurement angle
 
 For ellipsometry, fit the 2,004 observations at 50° and 60°. Reserve the 1,002 observations at 70° for an independent check. Keep this split fixed when comparing dispersion models.

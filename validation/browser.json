@@ -1,8 +1,8 @@
 {
-  "edge": "159.0.4402.72",
+  "edge": "159.0.4402.78",
   "playwright": "1.66.1",
-  "html": "LumaStack.html",
-  "sha256": "34318271a4290013c154c769c84c61e8e608ee17ee8a149191f3fe6518fd9c08",
+  "html": "index.html",
+  "sha256": "a583d0d3ab511cc59796092c636e25296f6799f3e483cd8b942de60be5c3f783",
   "offline": true,
   "publicFileChecked": true,
   "languages": [

@@ -1,3 +1,4 @@
+import { bindFinder, findButton, labEnglish, rememberLanguage } from './finder.mjs'
 import { guard } from '../src/numeric.mjs'
 import { compile,parseProject } from '../src/project.mjs'
 import { nearest,spectrum } from '../src/spectra.mjs'
@@ -26,6 +27,26 @@ const labs=[
 ]
 const shortcuts=new Map([['oxide','fit'],['window','window'],['sensor','sensor'],['gaas','photo'],
   ['detector','photo'],['splitter','design'],['edge','design']])
+const exampleList=[['audit','案例 · 滤光片漏检','Filter inspection'],['robust','案例 · 设计裕量','Design reserves'],
+  ['bias','案例 · 测厚偏差','Metrology bias'],...presets.map(p=>[p.id,p.zh,p.en])]
+let requested=null
+function visitLab(key) {
+  const btn=Array.from(el('labs').children).find(b=>b.dataset.tab===key)
+  if (!btn||el('labs').inert) return
+  btn.click()
+  el('labs').scrollIntoView({block:'nearest'})
+}
+function openStudyRoute(initial) {
+  const [id,tab,extra]=location.hash.slice(1).split('/')
+  if (extra!==undefined||!exampleList.some(p=>p[0]===id)||(tab!==undefined&&!labs.some(x=>x[0]===tab))) {
+    if (initial) choose('mirror')
+    else syncLabRoute()
+    return
+  }
+  if (!initial&&state.id===id&&tab) return visitLab(tab)
+  requested=tab?{id,tab}:null
+  choose(id)
+}
 const state={tab:'spectra',trace:'power',phasePol:'s',phasePort:'t',index:0,active:0,history:[],previous:null,
   observations:null,autoFit:false,mark,load,commit,example:choose}
 let view=null,reading=0
@@ -66,6 +87,10 @@ function compute(project,done) {
 }
 function install(computed,opts) {
   const {model}=computed
+  if (requested && opts.id===requested.id) {
+    opts={...opts,tab:requested.tab}
+    requested=null
+  }
   const {tab='spectra',trace='power',id=null,active=0,observations=null,autoFit=false}=opts
   Object.assign(state,computed,{id,probeNm:null,resolution:opts.resolution,edited:!!opts.edited,caseMode:opts.edited?null:opts.caseMode,
     searchSettings:opts.edited?null:opts.searchSettings,
@@ -120,14 +145,12 @@ function choose(id,tab=shortcuts.get(id)??'spectra') {
 }
 function header() {
   const label=tr('选择示例','Select a model')
-  const items=[['',tr('选择示例','Examples')],['audit',tr('案例 · 滤光片漏检','Filter inspection')],
-    ['robust',tr('案例 · 设计裕量','Design reserves')],
-    ['bias',tr('案例 · 测厚偏差','Metrology bias')],...presets.map(p=>[p.id,en()?p.en:p.zh])]
+  const items=[['',tr('选择示例','Examples')],...exampleList.map(([key,zh,us])=>[key,tr(zh,us)])]
   html('bar','<div class="top"><div class="identity"><svg viewBox="0 0 40 40" aria-hidden="true">'+
     '<rect x="0" y="0" width="40" height="40" rx="11" fill="#11373e"/>'+
     '<path d="M6 25l14 7 14-7M6 19.5l14 7 14-7" fill="none" stroke="#73e1cc" stroke-width="2.3" stroke-linejoin="round"/>'+
     '<path d="M6 14l14 7 14-7-14-7z" fill="#f1c181"/></svg><strong>LumaStack</strong><span>015</span></div>'+
-    '<div class="top-actions"><select id="example" aria-label="'+label+'">'+options(items,state.edited?'':state.id??'')+'</select>'+
+    findButton(en())+'<div class="top-actions"><select id="example" aria-label="'+label+'">'+options(items,state.edited?'':state.id??'')+'</select>'+
     button('openProject',tr('打开工程','Open project'))+button('saveProject',tr('保存工程','Save project'),'primary')+
     button('language',en()?'中':'EN','lang')+button('help','?','round',tr('使用说明','Help'))+'</div></div>')
   const spec=presets.find(p=>p.id===state.id)
@@ -146,6 +169,7 @@ function header() {
   click('language',()=>{
     if (state.tab==='fit' && state.observations?.labels && !state.edited) state.autoFit=true
     language(!en())
+    rememberLanguage(en())
     render()
   })
   click('help',help)
@@ -169,7 +193,7 @@ function sweepBar() {
   function pending(value) {
     el('surface').inert=el('labs').inert=el('stack').inert=value
     el('surface').classList.toggle('pending',value)
-    el('saveProject').disabled=el('language').disabled=value
+    el('saveProject').disabled=el('language').disabled=el('lab-find').disabled=value
     el('pendingRange').hidden=!value
   }
   pending(false)
@@ -186,10 +210,18 @@ function sweepBar() {
     }
   }
 }
+function syncLabRoute() {
+  if (state.id&&!state.edited) {
+    const route='#'+state.id+'/'+state.tab
+    if (location.hash!==route) history.replaceState(null,'',route)
+  }else if (location.hash) history.replaceState(null,'','#')
+}
 function showTab() {
   view?.dispose?.()
   view=null
   const active=labs.find(x=>x[0]===state.tab)
+  document.title=tr(active[1],active[2])+' · LumaStack'
+  syncLabRoute()
   state.probeNm=null
   updateMaterial(state)
   const info=state.tab==='review'?state.project.goals.length+' '+tr('项指标','targets'):
@@ -237,7 +269,8 @@ else {
     cancelAnimationFrame(refresh)
     refresh=requestAnimationFrame(()=>view?.resize?.())
   }).observe(el('workspace'))
-  language(new URLSearchParams(location.search).get('lang')==='en')
-  const id=location.hash.slice(1)
-  choose(['audit','bias','robust'].includes(id)||presets.some(p=>p.id===id)?id:'mirror')
+  language(labEnglish())
+  bindFinder(()=>({english:en(),views:labs,examples:exampleList,go:visitLab}))
+  window.addEventListener('hashchange',()=>openStudyRoute(false))
+  openStudyRoute(true)
 }

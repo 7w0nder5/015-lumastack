@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-72puNvx2UcoUISm1poJ5Hc7XlLx0RkhbgBfsWlhjGgc='; worker-src blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-8F/uvpi94OuAwVG0Kly8Cvy37+l8WTzo0HDqcCt4y1s='; worker-src blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>LumaStack · 015</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23112f46%22/%3E%3Cpath%20d%3D%22M6%2010L26%206M6%2017L26%2013M6%2024L26%2020%22%20fill%3D%22none%22%20stroke%3D%22%23e3ba62%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
+<meta name="description" content="薄膜光谱、椭偏测厚和工艺公差。Offline multilayer optics, ellipsometry and process tolerance lab.">
 <style>:root{font-family:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;color:#18343a;background:#f2f5f4;font-size:14px;--teal:#057c73;--deep:#0b363e;--muted:#587076;--edge:#dce5e2;--coral:#bb4c28;--paper:#fff;--soft:#ecf6f2}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -260,6 +262,33 @@ dialog{padding:17px}
 .summaries button{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:6px;align-items:center}
 .summaries small{text-align:right}
 }
+
+:root{--lf-ink:#132e3e;--lf-muted:#506776;--lf-bg:white;--lf-border:#cbd7dc;--lf-accent:#006b61;--lf-hover:#e1f5ef}
+/* Search stays inside the active lab. Keep its native dialog scrollable at
+   phone sizes and high zoom without moving the instrument under it. */
+#lab-find{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;flex:0 0 34px;padding:0;border:1px solid var(--lf-border);background:var(--lf-bg);color:var(--lf-ink);border-radius:8px;cursor:pointer}
+#lab-find svg{width:18px;height:18px;display:block}
+#lab-find:hover{color:var(--lf-accent);background:var(--lf-hover)}
+#lab-find:disabled{opacity:.45;cursor:default}
+#lab-finder{color:var(--lf-ink);background:var(--lf-bg);width:min(540px,94vw);max-width:96vw;max-height:88vh;max-height:88dvh;border:1px solid var(--lf-border);padding:16px;margin:auto;border-radius:15px;box-shadow:0 20px 80px #03162035;text-align:left;font:14px/1.45 "Segoe UI",system-ui,"Microsoft YaHei",sans-serif}
+#lab-finder[open]{display:flex;flex-direction:column;gap:9px}
+#lab-finder::backdrop{background:#05172780}
+#lab-finder .lf-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:16px}
+#lab-finder .lf-top button{border:none;background:transparent;font:22px/1 sans-serif;color:var(--lf-muted);width:32px;height:32px;padding:0;cursor:pointer}
+#lab-finder input{display:block;width:100%;border:1px solid var(--lf-border);border-radius:9px;background:var(--lf-bg);color:var(--lf-ink);font:inherit;font-size:16px;padding:10px 12px;min-height:42px}
+#lab-finder :focus-visible,#lab-find:focus-visible{outline:2px solid var(--lf-accent);outline-offset:1px}
+#lab-finder .lf-body{overflow-y:auto;overscroll-behavior:contain;max-height:52vh;padding:2px}
+#lab-finder .lf-group{color:var(--lf-accent);padding:8px 10px;font-size:12px;font-weight:650}
+#lab-finder .lf-row{display:grid;grid-template-columns:24px 1fr auto;align-items:center;width:100%;gap:8px;min-height:42px;padding:9px 10px;background:transparent;color:var(--lf-ink);border:0;border-radius:8px;cursor:pointer;font:inherit;text-align:left;white-space:normal;text-decoration:none}
+#lab-finder .lf-current,#lab-finder .lf-row:hover,#lab-finder .lf-row:focus{background:var(--lf-hover)}
+#lab-finder .lf-row b{font-weight:550;overflow-wrap:anywhere}
+#lab-finder .lf-row span,#lab-finder .lf-row small{font:12px/1.3 Consolas,monospace;color:var(--lf-muted)}
+#lab-finder .lf-count,#lab-finder .lf-foot{font-size:12px;color:var(--lf-muted)}
+#lab-finder .lf-foot{padding-top:9px;border-top:1px solid var(--lf-border)}
+@media(max-width:480px){#lab-finder{padding:11px}#lab-finder .lf-row{gap:4px;padding-inline:6px}}
+#lab-finder .lf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media print{#lab-find,#lab-finder{display:none!important}}
+@media(max-width:510px){#lab-find{position:absolute;top:13px;right:102px}.identity span{display:none}}
 </style>
 </head>
 <body>
@@ -282,6 +311,146 @@ dialog{padding:17px}
 <input id="projectFile" type="file" accept=".json" hidden>
 <script>'use strict'
 const module0=(()=>{
+// View selection keeps the working data in memory. Opening a built-in
+// example in its own tab never serializes local parameters or input files.
+function labEnglish() {
+  return new URLSearchParams(location.search).get('lang')==='en'
+}
+function rememberLanguage(english) {
+  if (location.protocol==='file:') return
+  const url=new URL(location.href)
+  if (english) url.searchParams.set('lang','en')
+  else url.searchParams.delete('lang')
+  if (url.href!==location.href) history.replaceState(history.state,'',url.href)
+}
+
+function findButton(english) {
+  const text=english?'Find a view or example':'查找视图或示例'
+  return '<button type="button" id="lab-find" aria-haspopup="dialog" aria-keyshortcuts="/" title="'+text+' (/)" aria-label="'+text+'">'+
+    '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg></button>'
+}
+
+function bindFinder(config) {
+  function open() {
+    const trigger=document.getElementById('lab-find')
+    if (!trigger||trigger.disabled||document.querySelector('dialog[open]')) return
+    const {english,views,examples,go}=config()
+    const label=(zh,en)=>english?en:zh
+    const panel=document.createElement('dialog')
+    panel.id='lab-finder'
+    panel.setAttribute('aria-labelledby','lab-find-title')
+    const title=label('查找视图或示例','Find a view or example')
+    panel.innerHTML='<div class="lf-top"><strong id="lab-find-title">'+title+'</strong><button type="button" aria-label="'+label('关闭','Close')+'">×</button></div>'+
+      '<input type="search" autocomplete="off" spellcheck="false" aria-label="'+title+'" placeholder="'+label('用中文、英文或编号查找','Search by name or number')+'">'+
+      '<div class="lf-count" aria-hidden="true"></div><div class="lf-sr" role="status" aria-atomic="true"></div><div class="lf-body"></div>'+
+      '<div class="lf-foot">'+label('↑ ↓ 选择　Enter 打开　Esc 关闭','↑ ↓ Select　Enter Open　Esc Close')+'</div>'
+    document.body.append(panel)
+    const input=panel.querySelector('input')
+    const body=panel.querySelector('.lf-body')
+    const counter=panel.querySelector('.lf-count')
+    const announcement=panel.querySelector('.lf-sr')
+    let buttons=[],selected=-1
+    function choose(j) {
+      if (!buttons.length) return
+      if (selected>=0) buttons[selected].classList.remove('lf-current')
+      selected=(j+buttons.length)%buttons.length
+      const item=buttons[selected]
+      item.classList.add('lf-current')
+      announcement.textContent=(selected+1)+' / '+buttons.length+' · '+
+        item.querySelector('b').textContent+(item.tagName==='A'?label(' · 在新标签页打开',' · Open in a new tab'):'')
+      item.scrollIntoView({block:'nearest'})
+    }
+    function filter() {
+      body.replaceChildren()
+      buttons=[]
+      selected=-1
+      const terms=input.value.trim().toLowerCase().split(/\s+/)
+      for (const [rows,example,heading] of [[views,false,label('当前工程','This project')],
+        [examples,true,label('内置示例 · 在新标签页打开','Examples · open in a new tab')]]) {
+        let first=true
+        rows.forEach(([key,zh,en],i)=>{
+          const number=String(i+1).padStart(2,'0')
+          const match=[number,zh,en,key].join(' ').toLowerCase()
+          if (!terms.every(term=>match.includes(term))) return
+          if (first) {
+            const h=document.createElement('div')
+            h.className='lf-group'
+            h.textContent=heading
+            body.append(h)
+            first=false
+          }
+          const btn=document.createElement(example?'a':'button')
+          if (example) {
+            const url=new URL(location.href)
+            url.search=english?'?lang=en':''
+            url.hash=key
+            btn.href=url.href
+            btn.rel='noopener noreferrer'
+            btn.target='_blank'
+            btn.addEventListener('click',()=>panel.close())
+          } else {
+            btn.type='button'
+            btn.addEventListener('click',()=>{panel.close();go(key)})
+          }
+          const mark=document.createElement('span')
+          mark.textContent=number
+          const text=document.createElement('b')
+          text.textContent=label(zh,en)
+          const hint=document.createElement('small')
+          hint.textContent=example?'↗':key
+          btn.append(mark,text,hint)
+          btn.className='lf-row'
+          body.append(btn)
+          buttons.push(btn)
+        })
+      }
+      counter.textContent=buttons.length?(buttons.length+label(' 项结果',buttons.length===1?' result':' results')):label('没有匹配项，请换个关键词。','No matches. Try another term.')
+      if (!buttons.length) announcement.textContent=counter.textContent
+      body.scrollTop=0
+      choose(0)
+    }
+    panel.querySelector('button').onclick=()=>panel.close()
+    panel.addEventListener('click',e=>{
+      if (e.target!==panel) return
+      const box=panel.getBoundingClientRect()
+      if (e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom) panel.close()
+    })
+    panel.addEventListener('close',()=>{
+      panel.remove()
+      if (document.activeElement===document.body) document.getElementById('lab-find')?.focus({preventScroll:true})
+    },{once:true})
+    panel.addEventListener('keydown',e=>{
+      e.stopPropagation()
+      if (e.isComposing||e.altKey||e.metaKey||e.ctrlKey) return
+      if (e.key==='Escape') { e.preventDefault();panel.close();return }
+      if ((e.key==='ArrowUp'||e.key==='ArrowDown')&&(e.target===input||buttons.includes(e.target))) {
+        e.preventDefault()
+        const n=buttons.indexOf(document.activeElement)
+        choose((n>=0?n:selected)+(e.key==='ArrowDown'?1:-1))
+        if (n>=0) buttons[selected]?.focus()
+      } else if (e.key==='Enter'&&e.target===input) {
+        e.preventDefault()
+        buttons[selected]?.click()
+      }
+    })
+    input.addEventListener('input',filter)
+    panel.showModal()
+    input.focus()
+    filter()
+  }
+  document.addEventListener('click',e=>{if(e.target.closest('#lab-find')) open()})
+  document.addEventListener('keydown',e=>{
+    if (e.key!=='/'||e.defaultPrevented||e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||
+        e.target.isContentEditable||e.target.closest('input,select,textarea,dialog')) return
+    e.preventDefault()
+    open()
+  })
+}
+
+return {labEnglish,rememberLanguage,findButton,bindFinder}
+})()
+
+const module1=(()=>{
 // Complex amplitudes use [real, imaginary]. Positive k means loss for exp(-i ω t).
 const pi = Math.PI
 const rad = pi/180
@@ -383,7 +552,7 @@ function decimal(x,label='Number') {
 return {pi,rad,unit,plus,minus,times,scale,dot,cross,norm,phase,wrap,guard,between,integer,exact,named,ratio,root,uniform,integral,stream,gaussian,percentile,finish,decimal}
 })()
 
-const module1=(()=>{
+const module2=(()=>{
 // Generated by validation/library.py from refractiveindex.info, CC0 1.0.
 const catalog = [
 {"key":"silica","name":"SiO₂ · Malitson","model":{"type":"sellmeier","rangeNm":[210.0,6700.0],"coefficients":[0.0,0.6961663,0.00467914825849,0.4079426,0.013512063073959999,0.8974794,97.93400253792099]},"refs":["https://doi.org/10.1364/JOSA.55.001205","https://doi.org/10.1016/S0022-3093(97)00438-9"],"source":"https://github.com/polyanskiy/refractiveindex.info-database/blob/e6d15e364f70de1cad8a96a20f75689f2fba8b21/database/data/main/SiO2/nk/Malitson.yml"},
@@ -406,9 +575,9 @@ const catalog = [
 return {catalog}
 })()
 
-const module2=(()=>{
-const { catalog }=module1
-const { between, guard, exact, named, decimal, ratio, plus, root }=module0
+const module3=(()=>{
+const { catalog }=module2
+const { between, guard, exact, named, decimal, ratio, plus, root }=module1
 
 const teaching=[
   {key:'air',name:'Air · 1.000',model:{type:'constant',n:1,k:0}},
@@ -548,8 +717,8 @@ function importTable(text,key,name) {
 return {library,rangeOf,materials,material,opticalIndex,readCsv,importTable}
 })()
 
-const module3=(()=>{
-const { pi, rad, guard, between, integer, unit, plus, minus, times, scale, ratio, norm, dot, cross, root, phase }=module0
+const module4=(()=>{
+const { pi, rad, guard, between, integer, unit, plus, minus, times, scale, ratio, norm, dot, cross, root, phase }=module1
 
 // Tangential field vector [E,H], with H scaled by the free-space impedance.
 // TE uses [Ey,-Hx], TM uses [Ex,Hy]. No division by q at a critical angle.
@@ -727,10 +896,10 @@ function analyze(indices,thicknessNm,wavelengthNm,angleDeg,options={}) {
 return {ray,ellipse,analyze}
 })()
 
-const module4=(()=>{
-const { exact, guard, named, integer, between, uniform }=module0
-const { materials, material, opticalIndex, rangeOf }=module2
-const { analyze, ray }=module3
+const module5=(()=>{
+const { exact, guard, named, integer, between, uniform }=module1
+const { materials, material, opticalIndex, rangeOf }=module3
+const { analyze, ray }=module4
 
 const format='lumastack.project.v1'
 const polarizations=['s','p','mean']
@@ -845,10 +1014,10 @@ function selected(indices,d,nm,angle,pol,options={}) {
 return {format,polarizations,quantities,relations,choice,axis,thicknessVector,settings,changeThickness,compile,parseProject,point,selected}
 })()
 
-const module5=(()=>{
-const { between, finish, guard, integer, integral, rad, uniform }=module0
-const { choice, point, polarizations, quantities, selected }=module4
-const { ray }=module3
+const module6=(()=>{
+const { between, finish, guard, integer, integral, rad, uniform }=module1
+const { choice, point, polarizations, quantities, selected }=module5
+const { ray }=module4
 
 const csvRows=rows=>rows.map(r=>r.join(',')).join('\n')+'\n'
 function *sweepSteps(model) {
@@ -1011,10 +1180,10 @@ function numericCsv(rows) {
 return {csvRows,sweepSteps,spectrum,spectrumCsv,nearest,feature,spectralSummary,profile,profileCsv,mapSteps,angleMap,mapCsv,windowPlate,numericCsv}
 })()
 
-const module6=(()=>{
-const { between, integer, guard }=module0
-const { materials, material, opticalIndex }=module2
-const { compile, format }=module4
+const module7=(()=>{
+const { between, integer, guard }=module1
+const { materials, material, opticalIndex }=module3
+const { compile, format }=module5
 
 const film=(material,thicknessNm)=>({material,thicknessNm})
 const variable=(layers,minNm,maxNm)=>({layers,minNm,maxNm})
@@ -1117,8 +1286,8 @@ function example(id) {
 return {film,variable,band,quarterWave,mirrors,allLayersEdge,presets,example}
 })()
 
-const module7=(()=>{
-const { guard, integer }=module0
+const module8=(()=>{
+const { guard, integer }=module1
 
 const zeros=n=>Array(n).fill(0)
 const square=n=>Array.from({length:n},()=>zeros(n))
@@ -1272,10 +1441,10 @@ function *minimize(evaluate,bounds,initial,options={}) {
 return {information,minimize}
 })()
 
-const module8=(()=>{
-const { guard, between, integer, gaussian, percentile, exact, finish, uniform }=module0
-const { selected, settings, thicknessVector, changeThickness }=module4
-const { minimize }=module7
+const module9=(()=>{
+const { guard, between, integer, gaussian, percentile, exact, finish, uniform }=module1
+const { selected, settings, thicknessVector, changeThickness }=module5
+const { minimize }=module8
 
 function targets(model) {
   guard(model.targets.length>0,'Add at least one spectral target')
@@ -1534,14 +1703,14 @@ const tolerances=(model,config)=>finish(toleranceSteps(model,config))
 return {targets,linearizeGoals,evaluateDesign,budget,audit,reviewSteps,review,driftObjective,designSteps,optimize,wilson,toleranceSteps,tolerances}
 })()
 
-const module9=(()=>{
-const { between, dot, cross, norm, guard, exact, integer, wrap, rad, decimal, uniform, finish }=module0
-const { analyze }=module3
-const { choice, settings, thicknessVector, changeThickness }=module4
-const { readCsv }=module2
-const { csvRows }=module5
-const { budget }=module8
-const { information, minimize }=module7
+const module10=(()=>{
+const { between, dot, cross, norm, guard, exact, integer, wrap, rad, decimal, uniform, finish }=module1
+const { analyze }=module4
+const { choice, settings, thicknessVector, changeThickness }=module5
+const { readCsv }=module3
+const { csvRows }=module6
+const { budget }=module9
+const { information, minimize }=module8
 
 const channels=['R','T','Rs','Rp','Ts','Tp','psiDeg','deltaDeg']
 const observationHeader='wavelengthNm,angleDeg,channel,value,sigma,role'
@@ -1705,12 +1874,12 @@ function *scanSteps(model,data,count=151) {
 return {parseMeasurements,measurementsCsv,observable,fitModel,fitSteps,fitThickness,scanSteps}
 })()
 
-const module10=(()=>{
-const { guard, between, decimal, gaussian, uniform }=module0
-const { compile, changeThickness }=module4
-const { analyze }=module3
-const { observable, measurementsCsv, parseMeasurements }=module9
-const { example, variable }=module6
+const module11=(()=>{
+const { guard, between, decimal, gaussian, uniform }=module1
+const { compile, changeThickness }=module5
+const { analyze }=module4
+const { observable, measurementsCsv, parseMeasurements }=module10
+const { example, variable }=module7
 
 function oxideReference() {
   const base=example('oxide')
@@ -1780,8 +1949,8 @@ function biasExample() {
 return {oxideReference,readVase,measuredExample,biasExample}
 })()
 
-const module11=(()=>{
-const { decimal, guard }=module0
+const module12=(()=>{
+const { decimal, guard }=module1
 
 let english=false
 function language(value) {
@@ -1951,11 +2120,11 @@ function jobRunner() {
 return {language,en,tr,el,text,html,esc,str,num,fmt,pct,chip,note,button,field,options,select,polItems,table,panel,row,metrics,notice,protect,click,change,download,jsonOut,localFile,modal,dialogAction,progress,calculate,jobRunner}
 })()
 
-const module12=(()=>{
-const { film, variable, mirrors, quarterWave }=module6
-const { library, materials, material, opticalIndex, rangeOf, importTable }=module2
-const { between, guard }=module0
-const { tr,el,html,text,esc,fmt,field,button,select,options,click,change,num,str,modal,dialogAction,localFile,note,row }=module11
+const module13=(()=>{
+const { film, variable, mirrors, quarterWave }=module7
+const { library, materials, material, opticalIndex, rangeOf, importTable }=module3
+const { between, guard }=module1
+const { tr,el,html,text,esc,fmt,field,button,select,options,click,change,num,str,modal,dialogAction,localFile,note,row }=module12
 
 const tones=['#46d5c2','#e4ac64','#85bfe2','#bc9fea','#f38770','#82c996','#e0d990']
 function layerColor(state,i) {
@@ -2210,11 +2379,11 @@ function updateMaterial(state) {
 return {layerColor,materialList,drawStack,editFilm,updateMaterial}
 })()
 
-const module13=(()=>{
-const { between, guard, integer, exact, decimal, integral, uniform, pi, rad, wrap, finish }=module0
-const { choice, selected, polarizations }=module4
-const { readCsv }=module2
-const { feature }=module5
+const module14=(()=>{
+const { between, guard, integer, exact, decimal, integral, uniform, pi, rad, wrap, finish }=module1
+const { choice, selected, polarizations }=module5
+const { readCsv }=module3
+const { feature }=module6
 
 // Exact SI defining constants. Spectral irradiance is per nm, normal to the stack.
 const h=6.62607015e-34, c=299792458, e=1.602176634e-19, kB=1.380649e-23
@@ -2382,10 +2551,10 @@ function phaseTrace(rows,polarization,port) {
 return {parseSource,illuminate,detectorSteps,detector,sensorSteps,sensor,phaseTrace}
 })()
 
-const module14=(()=>{
-const { between,guard,integer }=module0
-const { choice }=module4
-const { csvRows }=module5
+const module15=(()=>{
+const { between,guard,integer }=module1
+const { choice }=module5
+const { csvRows }=module6
 
 // A fixed-width spectral line shape, expressed in vacuum wavelength.
 // Equal incident power per nm and flat detector responsivity. No edge padding.
@@ -2448,9 +2617,9 @@ function instrumentCsv({shape,rows}) {
 return {instrument,instrumentCsv}
 })()
 
-const module15=(()=>{
-const { el,fmt,tr,esc }=module11
-const { nearest }=module5
+const module16=(()=>{
+const { el,fmt,tr,esc }=module12
+const { nearest }=module6
 
 const ink=['#0a8981','#da633b','#6357b5','#8a9da0','#c89624','#4779ab']
 const canvas=(id,label,cls='')=>'<div class="canvas '+cls+'"><canvas id="'+id+'" aria-label="'+esc(label)+'" role="img"></canvas></div>'
@@ -2678,13 +2847,13 @@ function histogram(id,samples) {
 return {ink,canvas,swatches,series,lines,ramp,heat,histogram}
 })()
 
-const module16=(()=>{
-const { selected }=module4
-const { spectrumCsv,feature,nearest,profile,profileCsv,mapCsv,numericCsv }=module5
-const { phaseTrace }=module13
-const { instrument,instrumentCsv }=module14
-const { tr,el,html,text,fmt,pct,field,button,select,click,change,num,str,table,panel,row,metrics,chip,note,download,progress,jobRunner }=module11
-const { canvas,lines,series,swatches,heat,ramp }=module15
+const module17=(()=>{
+const { selected }=module5
+const { spectrumCsv,feature,nearest,profile,profileCsv,mapCsv,numericCsv }=module6
+const { phaseTrace }=module14
+const { instrument,instrumentCsv }=module15
+const { tr,el,html,text,fmt,pct,field,button,select,click,change,num,str,table,panel,row,metrics,chip,note,download,progress,jobRunner }=module12
+const { canvas,lines,series,swatches,heat,ramp }=module16
 
 function feedback(state) {
   const {model}=state
@@ -2938,15 +3107,15 @@ function angularLab(state) {
 return {feedback,markerControls,updateMarker,spectralLab,fieldLab,angularLab}
 })()
 
-const module17=(()=>{
-const { tr,el,html,text,fmt,pct,field,button,select,click,change,num,str,table,panel,row,metrics,chip,note,download,jsonOut,progress,jobRunner,modal,dialogAction,polItems }=module11
-const { canvas,lines,series,swatches,histogram }=module15
-const { evaluateDesign }=module8
-const { settings }=module4
-const { numericCsv }=module5
-const { editFilm }=module12
-const { feedback,markerControls }=module16
-const { band }=module6
+const module18=(()=>{
+const { tr,el,html,text,fmt,pct,field,button,select,click,change,num,str,table,panel,row,metrics,chip,note,download,jsonOut,progress,jobRunner,modal,dialogAction,polItems }=module12
+const { canvas,lines,series,swatches,histogram }=module16
+const { evaluateDesign }=module9
+const { settings }=module5
+const { numericCsv }=module6
+const { editFilm }=module13
+const { feedback,markerControls }=module17
+const { band }=module7
 
 const pp=x=>fmt(100*x,5)
 const outcome=r=>r.pass===null?tr('仅目标','Match only'):r.pass?tr('达标','Pass'):tr('超限','Fail')
@@ -3153,13 +3322,13 @@ function processLab(state) {
 return {pp,variables,listenVariables,variableTable,designLab,processLab}
 })()
 
-const module18=(()=>{
-const { between, decimal, guard, gaussian, uniform }=module0
-const { choice, compile, changeThickness, point }=module4
-const { example }=module6
-const { readCsv }=module2
-const { csvRows }=module5
-const { measurementsCsv, observable }=module9
+const module19=(()=>{
+const { between, decimal, guard, gaussian, uniform }=module1
+const { choice, compile, changeThickness, point }=module5
+const { example }=module7
+const { readCsv }=module3
+const { csvRows }=module6
+const { measurementsCsv, observable }=module10
 
 // Counts must already share gain, integration time, geometry and wavelength.
 // A single dark reading occurs in both numerator and denominator.
@@ -3239,10 +3408,10 @@ function countExample() {
 return {countHeader,calibrate,countExample}
 })()
 
-const module19=(()=>{
-const { calibrate, countExample }=module18
-const { measurementsCsv }=module9
-const { tr,el,html,text,fmt,field,button,click,change,num,table,row,note,download,jsonOut,localFile }=module11
+const module20=(()=>{
+const { calibrate, countExample }=module19
+const { measurementsCsv }=module10
+const { tr,el,html,text,fmt,field,button,click,change,num,table,row,note,download,jsonOut,localFile }=module12
 
 function countPanel() {
   return '<details id="countsBox"><summary>'+tr('光谱仪计数 · 暗场与参考校正','Spectrometer counts · Dark and reference correction')+'</summary>'+
@@ -3314,10 +3483,10 @@ function countControls(active,apply) {
 return {countPanel,countControls}
 })()
 
-const module20=(()=>{
-const { between,exact,finish,guard,integer }=module0
-const { choice,compile }=module4
-const { fitSteps }=module9
+const module21=(()=>{
+const { between,exact,finish,guard,integer }=module1
+const { choice,compile }=module5
+const { fitSteps }=module10
 
 // Only one assumption changes at a time. Roles, weights, free thicknesses,
 // starting settings and search effort are held constant for the two fits.
@@ -3358,10 +3527,10 @@ function compareFits(model,data,change,options={}) {
 return {variant,alternativeSteps,comparison,compareFits}
 })()
 
-const module21=(()=>{
-const { tr,el,html,text,fmt,field,button,select,click,change,num,str,table,row,note,jsonOut }=module11
-const { materialList }=module12
-const { comparison }=module20
+const module22=(()=>{
+const { tr,el,html,text,fmt,field,button,select,click,change,num,str,table,row,note,jsonOut }=module12
+const { materialList }=module13
+const { comparison }=module21
 
 function comparisonPanel() {
   return '<details id="compareBox"><summary>'+tr('检查模型偏差 · 换材料或改变入射角','Model sensitivity · Material or angle')+
@@ -3437,16 +3606,16 @@ function attachComparison(state,jobs,base,options) {
 return {comparisonPanel,attachComparison}
 })()
 
-const module22=(()=>{
-const { tr,el,html,text,fmt,field,button,select,click,change,num,str,table,panel,row,metrics,chip,note,download,jsonOut,progress,jobRunner,localFile,options }=module11
-const { canvas,lines,series,swatches }=module15
-const { parseMeasurements,measurementsCsv }=module9
-const { readVase,oxideReference,measuredExample }=module10
-const { numericCsv }=module5
-const { variables,listenVariables,variableTable }=module17
-const { example }=module6
-const { countPanel,countControls }=module19
-const { comparisonPanel,attachComparison }=module21
+const module23=(()=>{
+const { tr,el,html,text,fmt,field,button,select,click,change,num,str,table,panel,row,metrics,chip,note,download,jsonOut,progress,jobRunner,localFile,options }=module12
+const { canvas,lines,series,swatches }=module16
+const { parseMeasurements,measurementsCsv }=module10
+const { readVase,oxideReference,measuredExample }=module11
+const { numericCsv }=module6
+const { variables,listenVariables,variableTable }=module18
+const { example }=module7
+const { countPanel,countControls }=module20
+const { comparisonPanel,attachComparison }=module22
 
 function fitLab(state) {
   const {project,model}=state
@@ -3621,12 +3790,12 @@ function fitLab(state) {
 return {fitLab}
 })()
 
-const module23=(()=>{
-const { tr,el,html,text,fmt,pct,field,button,select,click,change,num,str,table,panel,row,metrics,chip,note,download,jsonOut,progress,jobRunner,localFile }=module11
-const { canvas,lines,series,swatches }=module15
-const { feedback,markerControls }=module16
-const { nearest,numericCsv }=module5
-const { parseSource }=module13
+const module24=(()=>{
+const { tr,el,html,text,fmt,pct,field,button,select,click,change,num,str,table,panel,row,metrics,chip,note,download,jsonOut,progress,jobRunner,localFile }=module12
+const { canvas,lines,series,swatches }=module16
+const { feedback,markerControls }=module17
+const { nearest,numericCsv }=module6
+const { parseSource }=module14
 
 function windowLab(state) {
   const {model}=state
@@ -3799,13 +3968,13 @@ function detectorLab(state) {
 return {windowLab,sensorLab,detectorLab}
 })()
 
-const module24=(()=>{
-const { compile }=module4
-const { mapSteps,sweepSteps,spectrum,windowPlate }=module5
-const { evaluateDesign,designSteps,toleranceSteps,reviewSteps }=module8
-const { fitSteps,scanSteps }=module9
-const { alternativeSteps }=module20
-const { detectorSteps,sensorSteps }=module13
+const module25=(()=>{
+const { compile }=module5
+const { mapSteps,sweepSteps,spectrum,windowPlate }=module6
+const { evaluateDesign,designSteps,toleranceSteps,reviewSteps }=module9
+const { fitSteps,scanSteps }=module10
+const { alternativeSteps }=module21
+const { detectorSteps,sensorSteps }=module14
 
 // The same static, CSP-hashed script runs inside a disposable dedicated worker.
 // Only plain projects and arguments cross the boundary, never executable text.
@@ -3853,7 +4022,7 @@ function serve() {
 return {serve}
 })()
 
-const module25=(()=>{
+const module26=(()=>{
 // Generated by tools/study.mjs from process.json and guardbands.json in validation/
 const study = {
   "drawsPerDesign": 16384,
@@ -4158,14 +4327,14 @@ const experiment = {
 return {study,experiment}
 })()
 
-const module26=(()=>{
-const { study,experiment }=module25
-const { example,allLayersEdge }=module6
-const { changeThickness }=module4
-const { nearest,numericCsv }=module5
-const { tr,el,html,text,fmt,pct,field,button,select,click,change,num,table,panel,row,metrics,chip,note,download,jsonOut,progress,jobRunner }=module11
-const { canvas,lines,series,swatches }=module15
-const { updateMaterial }=module12
+const module27=(()=>{
+const { study,experiment }=module26
+const { example,allLayersEdge }=module7
+const { changeThickness }=module5
+const { nearest,numericCsv }=module6
+const { tr,el,html,text,fmt,pct,field,button,select,click,change,num,table,panel,row,metrics,chip,note,download,jsonOut,progress,jobRunner }=module12
+const { canvas,lines,series,swatches }=module16
+const { updateMaterial }=module13
 
 const modes=()=>[['search',tr('原始网格','Original grid')],['refine',tr('追加波长','Refined grid')],['drift',tr('考虑共模偏差','Drift-aware')]]
 function loadStudy(state,mode='search') {
@@ -4358,20 +4527,21 @@ function reviewLab(state) {
 return {loadStudy,loadExperiment,reviewLab}
 })()
 
-const module27=(()=>{
-const { guard }=module0
-const { compile,parseProject }=module4
-const { nearest,spectrum }=module5
-const { example,presets }=module6
-const { measuredExample,biasExample }=module10
-const { tr,en,language,el,html,text,esc,fmt,field,button,select,options,click,change,num,str,note,modal,notice,protect,jsonOut,localFile,polItems,calculate }=module11
-const { drawStack,updateMaterial }=module12
-const { spectralLab,fieldLab,angularLab,updateMarker }=module16
-const { fitLab }=module22
-const { designLab,processLab }=module17
-const { windowLab,detectorLab,sensorLab }=module23
-const { serve }=module24
-const { loadStudy,loadExperiment,reviewLab }=module26
+const module28=(()=>{
+const { bindFinder, findButton, labEnglish, rememberLanguage }=module0
+const { guard }=module1
+const { compile,parseProject }=module5
+const { nearest,spectrum }=module6
+const { example,presets }=module7
+const { measuredExample,biasExample }=module11
+const { tr,en,language,el,html,text,esc,fmt,field,button,select,options,click,change,num,str,note,modal,notice,protect,jsonOut,localFile,polItems,calculate }=module12
+const { drawStack,updateMaterial }=module13
+const { spectralLab,fieldLab,angularLab,updateMarker }=module17
+const { fitLab }=module23
+const { designLab,processLab }=module18
+const { windowLab,detectorLab,sensorLab }=module24
+const { serve }=module25
+const { loadStudy,loadExperiment,reviewLab }=module27
 
 const labs=[
   ['spectra','光谱','Spectrum',spectralLab],
@@ -4387,6 +4557,26 @@ const labs=[
 ]
 const shortcuts=new Map([['oxide','fit'],['window','window'],['sensor','sensor'],['gaas','photo'],
   ['detector','photo'],['splitter','design'],['edge','design']])
+const exampleList=[['audit','案例 · 滤光片漏检','Filter inspection'],['robust','案例 · 设计裕量','Design reserves'],
+  ['bias','案例 · 测厚偏差','Metrology bias'],...presets.map(p=>[p.id,p.zh,p.en])]
+let requested=null
+function visitLab(key) {
+  const btn=Array.from(el('labs').children).find(b=>b.dataset.tab===key)
+  if (!btn||el('labs').inert) return
+  btn.click()
+  el('labs').scrollIntoView({block:'nearest'})
+}
+function openStudyRoute(initial) {
+  const [id,tab,extra]=location.hash.slice(1).split('/')
+  if (extra!==undefined||!exampleList.some(p=>p[0]===id)||(tab!==undefined&&!labs.some(x=>x[0]===tab))) {
+    if (initial) choose('mirror')
+    else syncLabRoute()
+    return
+  }
+  if (!initial&&state.id===id&&tab) return visitLab(tab)
+  requested=tab?{id,tab}:null
+  choose(id)
+}
 const state={tab:'spectra',trace:'power',phasePol:'s',phasePort:'t',index:0,active:0,history:[],previous:null,
   observations:null,autoFit:false,mark,load,commit,example:choose}
 let view=null,reading=0
@@ -4427,6 +4617,10 @@ function compute(project,done) {
 }
 function install(computed,opts) {
   const {model}=computed
+  if (requested && opts.id===requested.id) {
+    opts={...opts,tab:requested.tab}
+    requested=null
+  }
   const {tab='spectra',trace='power',id=null,active=0,observations=null,autoFit=false}=opts
   Object.assign(state,computed,{id,probeNm:null,resolution:opts.resolution,edited:!!opts.edited,caseMode:opts.edited?null:opts.caseMode,
     searchSettings:opts.edited?null:opts.searchSettings,
@@ -4481,14 +4675,12 @@ function choose(id,tab=shortcuts.get(id)??'spectra') {
 }
 function header() {
   const label=tr('选择示例','Select a model')
-  const items=[['',tr('选择示例','Examples')],['audit',tr('案例 · 滤光片漏检','Filter inspection')],
-    ['robust',tr('案例 · 设计裕量','Design reserves')],
-    ['bias',tr('案例 · 测厚偏差','Metrology bias')],...presets.map(p=>[p.id,en()?p.en:p.zh])]
+  const items=[['',tr('选择示例','Examples')],...exampleList.map(([key,zh,us])=>[key,tr(zh,us)])]
   html('bar','<div class="top"><div class="identity"><svg viewBox="0 0 40 40" aria-hidden="true">'+
     '<rect x="0" y="0" width="40" height="40" rx="11" fill="#11373e"/>'+
     '<path d="M6 25l14 7 14-7M6 19.5l14 7 14-7" fill="none" stroke="#73e1cc" stroke-width="2.3" stroke-linejoin="round"/>'+
     '<path d="M6 14l14 7 14-7-14-7z" fill="#f1c181"/></svg><strong>LumaStack</strong><span>015</span></div>'+
-    '<div class="top-actions"><select id="example" aria-label="'+label+'">'+options(items,state.edited?'':state.id??'')+'</select>'+
+    findButton(en())+'<div class="top-actions"><select id="example" aria-label="'+label+'">'+options(items,state.edited?'':state.id??'')+'</select>'+
     button('openProject',tr('打开工程','Open project'))+button('saveProject',tr('保存工程','Save project'),'primary')+
     button('language',en()?'中':'EN','lang')+button('help','?','round',tr('使用说明','Help'))+'</div></div>')
   const spec=presets.find(p=>p.id===state.id)
@@ -4507,6 +4699,7 @@ function header() {
   click('language',()=>{
     if (state.tab==='fit' && state.observations?.labels && !state.edited) state.autoFit=true
     language(!en())
+    rememberLanguage(en())
     render()
   })
   click('help',help)
@@ -4530,7 +4723,7 @@ function sweepBar() {
   function pending(value) {
     el('surface').inert=el('labs').inert=el('stack').inert=value
     el('surface').classList.toggle('pending',value)
-    el('saveProject').disabled=el('language').disabled=value
+    el('saveProject').disabled=el('language').disabled=el('lab-find').disabled=value
     el('pendingRange').hidden=!value
   }
   pending(false)
@@ -4547,10 +4740,18 @@ function sweepBar() {
     }
   }
 }
+function syncLabRoute() {
+  if (state.id&&!state.edited) {
+    const route='#'+state.id+'/'+state.tab
+    if (location.hash!==route) history.replaceState(null,'',route)
+  }else if (location.hash) history.replaceState(null,'','#')
+}
 function showTab() {
   view?.dispose?.()
   view=null
   const active=labs.find(x=>x[0]===state.tab)
+  document.title=tr(active[1],active[2])+' · LumaStack'
+  syncLabRoute()
   state.probeNm=null
   updateMaterial(state)
   const info=state.tab==='review'?state.project.goals.length+' '+tr('项指标','targets'):
@@ -4598,9 +4799,10 @@ else {
     cancelAnimationFrame(refresh)
     refresh=requestAnimationFrame(()=>view?.resize?.())
   }).observe(el('workspace'))
-  language(new URLSearchParams(location.search).get('lang')==='en')
-  const id=location.hash.slice(1)
-  choose(['audit','bias','robust'].includes(id)||presets.some(p=>p.id===id)?id:'mirror')
+  language(labEnglish())
+  bindFinder(()=>({english:en(),views:labs,examples:exampleList,go:visitLab}))
+  window.addEventListener('hashchange',()=>openStudyRoute(false))
+  openStudyRoute(true)
 }
 
 return {}
