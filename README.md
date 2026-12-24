@@ -6,6 +6,10 @@
 
 [![LumaStack 在原采样点之间定位透射率低于下限的波长](docs/audit.png)](https://7w0nder5.github.io/015-lumastack/#audit)
 
+**[复算仿真](tests/grid-resolution.test.mjs)** · `node --test tests/grid-resolution.test.mjs`
+
+固定膜厚，逐次将采样密度翻倍。两等分仍通过，四等分首次检出透射率越限，32 等分定位谷值。
+
 切到 **追加波长**，再试 **考虑共模偏差**。三种设计在相同的 16,384 组随机厚度扰动下，加密网格的模拟达标率从 **18.75%** 变为 **20.21%** 和 **28.09%**。最后一种通过了全部 41 个整体偏差检查，但逐层扰动下仍有大量失效。[查看独立复算和边界条件](docs/validation.md)
 
 在[网页版](https://7w0nder5.github.io/015-lumastack/)，按 `/` 或点放大镜，用中文、英文或编号查找。用方向键选择，按 `Enter` 打开。切换视图会保留当前数据，内置示例会另开标签页。

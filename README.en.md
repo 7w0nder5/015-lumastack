@@ -8,6 +8,10 @@ Use **EN** in the top toolbar when starting from the Chinese version. Compare th
 
 [![Inspecting a 12-film filter at the limiting wavelength](docs/audit.png)](https://7w0nder5.github.io/015-lumastack/?lang=en#audit)
 
+**[Reproduce the simulation](tests/grid-resolution.test.mjs)** · `node --test tests/grid-resolution.test.mjs`
+
+Hold the stack fixed and double the grid density. Two subdivisions still pass. Four expose the dip, and 32 locate the sampled minimum.
+
 | Design | Lowest nominal margin on 1,666 samples | Passes under 41 shared offsets | Passes under 16,384 random draws |
 | --- | ---: | ---: | ---: |
 | Original grid | −0.0364 pp | 11 | 3,072 |
